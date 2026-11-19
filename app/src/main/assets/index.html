@@ -78,7 +78,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     var badge = document.createElement('span');
     badge.id = 'af-injected-version-badge';
     badge.dir = 'ltr';
-    badge.textContent = "v1.0.0";
+    badge.textContent = "v2.0.0";
     var shapeCss = "rounded" === 'circle'
       ? 'min-width:26px;height:26px;padding:0 6px;border-radius:999px;'
       : ("rounded" === 'pill' ? 'height:22px;padding:0 9px;border-radius:999px;' : 'height:23px;padding:0 8px;border-radius:7px;');
@@ -380,73 +380,66 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     <!-- =================================================================== -->
     <section id="view-browser" class="flex-1 flex flex-col h-full">
 
-      <!-- STATE A: Empty Clean Start Page -->
-      <div id="browserStartScreen" class="flex-1 flex flex-col items-center justify-center px-4 py-6 max-w-md mx-auto w-full text-center space-y-5">
-        <div class="space-y-1.5">
-          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center shadow-sm btn-primary">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+      <!-- STATE A: Minimalist Google-Grade Start Page -->
+      <div id="browserStartScreen" class="flex-1 flex flex-col items-center justify-center px-5 py-8 max-w-md mx-auto w-full text-center space-y-6">
+        <div class="space-y-2.5">
+          <div class="w-14 h-14 rounded-3xl mx-auto flex items-center justify-center shadow-md btn-primary">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <h1 class="font-extrabold text-xl tracking-wide">CruzDM</h1>
-          <p class="text-xs text-subtle">
-            المتصفح ومحمل الفيديوهات الاحترافي — يدعم يوتيوب وأكثر من 1000 موقع بجودات حتى 4K.
-          </p>
+          <h1 class="font-black text-2xl tracking-tight">CruzDM</h1>
         </div>
 
-        <div class="grid grid-cols-4 gap-2.5 w-full">
-          <button onclick="openQuickShortcut('youtube')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-80">
-            <div class="w-9 h-9 rounded-xl bg-red-500/15 text-red-500 flex items-center justify-center">
+        <div class="grid grid-cols-4 gap-3 w-full">
+          <button onclick="openQuickShortcut('youtube')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-85 transition">
+            <div class="w-10 h-10 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z"/></svg>
             </div>
-            <span class="text-[11px] font-bold">يوتيوب</span>
+            <span class="text-xs font-bold">يوتيوب</span>
           </button>
 
-          <button onclick="openQuickShortcut('google')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-80">
-            <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center font-black text-sm">G</div>
-            <span class="text-[11px] font-bold">جوجل</span>
+          <button onclick="openQuickShortcut('google')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-85 transition">
+            <div class="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-500 flex items-center justify-center font-black text-base">G</div>
+            <span class="text-xs font-bold">جوجل</span>
           </button>
 
-          <button onclick="openQuickShortcut('wikipedia')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-80">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-black text-sm">W</div>
-            <span class="text-[11px] font-bold">ويكيبيديا</span>
+          <button onclick="openQuickShortcut('wikipedia')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-85 transition">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-black text-base">W</div>
+            <span class="text-xs font-bold">ويكيبيديا</span>
           </button>
 
-          <button onclick="openQuickShortcut('archive')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-80">
-            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-black text-xs">🏛</div>
-            <span class="text-[11px] font-bold">الأرشيف</span>
+          <button onclick="openQuickShortcut('archive')" class="p-3 rounded-2xl surface-card flex flex-col items-center gap-1.5 hover:opacity-85 transition">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-black text-sm">A</div>
+            <span class="text-xs font-bold">الأرشيف</span>
           </button>
         </div>
 
-        <button onclick="pasteIntoOmni()" class="w-full py-3 px-4 rounded-2xl surface-card flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-          <span>لصق رابط من الحافظة وفحصه فوراً</span>
+        <button onclick="pasteIntoOmni()" class="w-full py-3.5 px-4 rounded-2xl surface-card flex items-center justify-center gap-2 text-xs font-extrabold shadow-sm hover:opacity-90 transition">
+          <span>لصق رابط للتحميل</span>
         </button>
       </div>
 
       <!-- STATE B: Active Browser Workspace -->
       <div id="browserActiveWorkspace" class="hidden flex-1 flex flex-col h-full">
 
-        <!-- Navigation Strip -->
+        <!-- Minimal Google-Style Navigation Strip -->
         <div class="surface-card border-b border-subtle px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs shrink-0">
           <div class="flex items-center gap-1.5 min-w-0">
-            <button type="button" onclick="handleToolbarBackClick()" class="px-2 py-1 rounded-lg surface-input font-bold text-[11px] shrink-0">← رجوع</button>
-            <button type="button" onclick=" goHomeStartPage()" class="hidden">← رجوع</button>
-            <button type="button" onclick="reloadCurrentPage()" class="px-2 py-1 rounded-lg surface-input font-bold text-[11px] shrink-0">↻</button>
-            <span id="activePageStatusText" class="font-bold truncate text-xs">...</span>
+            <button type="button" onclick="handleToolbarBackClick()" class="w-8 h-8 rounded-xl surface-input flex items-center justify-center font-bold text-sm shrink-0" title="رجوع">←</button>
+            <button type="button" onclick="reloadCurrentPage()" class="w-8 h-8 rounded-xl surface-input flex items-center justify-center font-bold text-sm shrink-0" title="تحديث">↻</button>
+            <span id="activePageStatusText" class="font-bold truncate text-xs px-1">...</span>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" id="btnInlineAdblockToggle" onclick="toggleAdBlockerState()" class="px-2 py-1 rounded-lg surface-input text-[10px] font-extrabold" dir="ltr" title="Toggle Ad Blocker">
-              <span id="navAdblockStateLabel">Ad blocker: On</span> (<span id="navAdblockCountLabel">0</span>)
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="navAdblockStateLabel" class="hidden"></span><span id="navAdblockCountLabel" class="hidden"></span>
+            <button id="btnYtdlpExtractNow" onclick="extractCurrentPageWithNativeYtdlp()" class="h-8 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1" title="تحميل مباشر">
+              <span>⬇ تحميل</span>
             </button>
-            <button id="btnYtdlpExtractNow" onclick="extractCurrentPageWithNativeYtdlp()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex items-center gap-1" title="استخراج ذكي (يوتيوب و1000+ موقع)">
-              <span>⚡ استخراج</span>
-            </button>
-            <button id="btnScanPageManual" onclick="manualScanPageAndOpenSheet()" class="px-2.5 py-1.5 rounded-xl btn-primary text-[11px] font-extrabold flex items-center gap-1" title="Scan Page">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <button id="btnScanPageManual" onclick="manualScanPageAndOpenSheet()" class="h-8 px-2.5 rounded-xl btn-primary text-xs font-extrabold flex items-center gap-1" title="وسائط الصفحة">
               <span>فحص</span>
             </button>
-            <button id="btnProxyModeSwitch" onclick="toggleWebProxyMode()" class="hidden px-2 py-1 rounded-lg surface-input text-[11px] font-bold">تخطي الحظر</button>
+            <button type="button" onclick="closeCurrentTabNow()" class="w-8 h-8 rounded-xl surface-input text-red-400 flex items-center justify-center text-xs font-extrabold shrink-0" title="إغلاق الصفحة الحالية">✕</button>
+            <button id="btnProxyModeSwitch" onclick="toggleWebProxyMode()" class="hidden"></button>
           </div>
         </div>
 
@@ -602,86 +595,55 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
 
     <!-- =================================================================== -->
     <!-- VIEW 3: الإعدادات (SETTINGS)                                        -->
-    <!-- =================================================================== -->
-    <section id="view-settings" class="hidden max-w-3xl w-full mx-auto p-3 space-y-3 pb-16">
-      <div class="surface-card rounded-2xl p-4 space-y-3">
-        <h3 class="font-extrabold text-sm sm:text-base">إعدادات التحميل الذكي</h3>
+    <section id="view-settings" class="hidden max-w-2xl w-full mx-auto p-3.5 space-y-3.5 pb-16">
+      <div class="surface-card rounded-3xl p-4 space-y-3.5">
+        <h3 class="font-extrabold text-sm">التنزيل</h3>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="surface-input p-3 rounded-xl">
-            <label for="cfgParallelConnections" class="block text-xs font-bold mb-1">عدد خطوط التسريع المتوازية لكل ملف</label>
-            <select id="cfgParallelConnections" onchange="saveDownloadSettings()" class="w-full p-2 rounded-lg surface-card text-xs font-bold">
-              <option value="8" selected>8 خطوط متوازية (سريع ومستقر)</option>
-              <option value="16">16 خط متوازي (أقصى سرعة)</option>
-              <option value="4">4 خطوط متوازية</option>
-            </select>
-          </div>
+        <div class="surface-input p-3.5 rounded-2xl flex items-center justify-between gap-3">
+          <label for="cfgMaxConcurrent" class="text-xs font-bold">التحميل المتزامن</label>
+          <select id="cfgMaxConcurrent" onchange="saveDownloadSettings()" class="px-3 py-2 rounded-xl surface-card text-xs font-extrabold focus:outline-none">
+            <option value="1" selected>1 (تراتبي)</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
 
-          <div class="surface-input p-3 rounded-xl">
-            <label for="cfgMaxConcurrent" class="block text-xs font-bold mb-1">عدد الملفات في الوقت الواحد (والباقي بالانتظار)</label>
-            <select id="cfgMaxConcurrent" onchange="saveDownloadSettings()" class="w-full p-2 rounded-lg surface-card text-xs font-bold">
-              <option value="1" selected>1 ملف واحد (تراتبي صارم — الأسرع والأكثر ثباتاً)</option>
-              <option value="2">2 ملفين بوقت واحد (تراتبي)</option>
-              <option value="3">3 ملفات بوقت واحد</option>
-            </select>
-          </div>
+        <select id="cfgParallelConnections" class="hidden"><option value="8" selected>8</option></select>
+        <select id="cfgSpeedLimit" class="hidden"><option value="0" selected>0</option></select>
 
-          <div class="surface-input p-3 rounded-xl">
-            <label for="cfgSpeedLimit" class="block text-xs font-bold mb-1">الحد الأقصى للسرعة</label>
-            <select id="cfgSpeedLimit" onchange="saveDownloadSettings()" class="w-full p-2 rounded-lg surface-card text-xs font-bold">
-              <option value="0" selected>مفتوح (كامل سرعة الإنترنت لديك)</option>
-              <option value="2048">2 MB/s</option>
-              <option value="1024">1 MB/s</option>
-              <option value="512">512 KB/s</option>
-            </select>
-          </div>
-
-          <div class="surface-input p-3 rounded-xl space-y-2.5 sm:col-span-2">
-            <div class="flex items-start justify-between gap-2 flex-wrap">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-extrabold">Default download folder (مجلد التنزيل الافتراضي)</span>
-                  <span id="settingsFolderNameBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-extrabold" dir="ltr">Downloads</span>
-                </div>
-                <span id="settingsSavePathText" class="block font-mono text-[11px] text-subtle truncate mt-1" dir="ltr">/storage/emulated/0/Download</span>
-                <p id="settingsFolderBridgeNote" class="hidden text-[11px] text-amber-400 font-bold mt-1" dir="ltr"></p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0 flex-wrap" dir="ltr">
-                <button type="button" onclick="openFolderModal()" class="px-3 py-1.5 rounded-lg btn-primary text-xs font-extrabold">Change folder <span class="sr-only">تغيير</span></button>
-                <button type="button" onclick="useDefaultDownloadsFolder()" class="px-2.5 py-1.5 rounded-lg surface-card text-xs font-bold">Use Downloads folder</button>
-              </div>
+        <div class="surface-input p-3.5 rounded-2xl flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">مجلد الحفظ</span>
+              <span id="settingsFolderNameBadge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-400 text-[11px] font-extrabold" dir="ltr">Downloads</span>
             </div>
-
-            <!-- Requirement 6: Folder permission status in Settings + "Re-select folder" button -->
-            <div class="surface-card rounded-xl px-3 py-2 flex items-center justify-between gap-2 flex-wrap" dir="ltr">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="settingsPermissionDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                <span id="settingsFolderPermissionText" class="text-xs font-extrabold text-emerald-400">Folder permission: Active</span>
-              </div>
-              <button type="button" onclick="reselectFolderWithPermission()" class="px-2.5 py-1 rounded-lg surface-input text-[11px] font-extrabold shrink-0">Re-select folder</button>
-            </div>
+            <span id="settingsSavePathText" class="block font-mono text-[11px] text-subtle truncate mt-0.5" dir="ltr">/storage/emulated/0/Download</span>
+            <span id="settingsFolderBridgeNote" class="hidden"></span>
+            <span id="settingsPermissionDot" class="hidden"></span>
+            <span id="settingsFolderPermissionText" class="hidden"></span>
           </div>
+          <button type="button" onclick="openFolderModal()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold shrink-0">تغيير</button>
         </div>
       </div>
 
-      <div class="surface-card rounded-2xl p-4 space-y-3">
-        <h3 class="font-extrabold text-sm sm:text-base">المظهر والألوان الهادئة</h3>
+      <div class="surface-card rounded-3xl p-4 space-y-3.5">
+        <h3 class="font-extrabold text-sm">المظهر</h3>
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="setAppTheme('light')" class="p-2.5 rounded-xl surface-input text-xs font-bold">نهاري</button>
-          <button onclick="setAppTheme('dark')" class="p-2.5 rounded-xl surface-input text-xs font-bold">ليلي</button>
-          <button onclick="setAppTheme('amoled')" class="p-2.5 rounded-xl surface-input text-xs font-bold">أسود AMOLED</button>
+          <button onclick="setAppTheme('light')" class="py-2.5 rounded-2xl surface-input text-xs font-bold">نهاري</button>
+          <button onclick="setAppTheme('dark')" class="py-2.5 rounded-2xl surface-input text-xs font-bold">ليلي</button>
+          <button onclick="setAppTheme('amoled')" class="py-2.5 rounded-2xl surface-input text-xs font-bold">AMOLED</button>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button onclick="setCalmAccent('#D99B26', '#111827')" class="p-2.5 rounded-xl surface-input flex items-center gap-2 text-xs font-bold">
-            <span class="w-4 h-4 rounded-full" style="background:#D99B26;"></span><span>ذهبي هادئ</span>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setCalmAccent('#D99B26', '#111827')" class="py-2.5 rounded-2xl surface-input flex items-center justify-center gap-1.5 text-xs font-bold">
+            <span class="w-4 h-4 rounded-full" style="background:#D99B26;"></span><span>ذهبي</span>
           </button>
-          <button onclick="setCalmAccent('#3B82F6', '#FFFFFF')" class="p-2.5 rounded-xl surface-input flex items-center gap-2 text-xs font-bold">
+          <button onclick="setCalmAccent('#3B82F6', '#FFFFFF')" class="py-2.5 rounded-2xl surface-input flex items-center justify-center gap-1.5 text-xs font-bold">
             <span class="w-4 h-4 rounded-full" style="background:#3B82F6;"></span><span>أزرق</span>
           </button>
-          <button onclick="setCalmAccent('#10B981', '#FFFFFF')" class="p-2.5 rounded-xl surface-input flex items-center gap-2 text-xs font-bold">
+          <button onclick="setCalmAccent('#10B981', '#FFFFFF')" class="py-2.5 rounded-2xl surface-input flex items-center justify-center gap-1.5 text-xs font-bold">
             <span class="w-4 h-4 rounded-full" style="background:#10B981;"></span><span>أخضر</span>
           </button>
-          <button onclick="setCalmAccent('#E11D48', '#FFFFFF')" class="p-2.5 rounded-xl surface-input flex items-center gap-2 text-xs font-bold">
+          <button onclick="setCalmAccent('#E11D48', '#FFFFFF')" class="py-2.5 rounded-2xl surface-input flex items-center justify-center gap-1.5 text-xs font-bold">
             <span class="w-4 h-4 rounded-full" style="background:#E11D48;"></span><span>أحمر</span>
           </button>
         </div>
@@ -995,32 +957,52 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: TABS & BROWSING HISTORY                                      -->
-  <!-- ===================================================================== -->
-  <div id="modalTabs" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
-    <div class="surface-card w-full max-w-lg rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[92vh] flex flex-col">
-      <div class="flex items-center justify-between shrink-0 border-b border-subtle pb-2.5">
-        <h3 class="font-extrabold text-base">التبويبات المفتوحة (<span id="modalTabsCountText">1</span>)</h3>
-        <div class="flex items-center gap-2">
-          <button onclick="closeAllTabsExceptCurrent()" class="px-2.5 py-1.5 rounded-xl surface-input text-xs font-bold text-red-400">إغلاق البقية</button>
-          <button onclick="closeTabsModal()" class="w-9 h-9 rounded-xl surface-input text-sm font-extrabold">✕</button>
+  <!-- MODAL 2: CHROMIUM-STYLE TAB SWITCHER (PUBLIC vs PRIVATE / INCOGNITO) -->
+  <div id="modalTabs" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex flex-col">
+    <!-- Top Chrome-Style Segmented Bar -->
+    <div class="surface-card border-b border-subtle px-3 py-3 shrink-0">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 surface-input p-1 rounded-2xl">
+          <button type="button" id="tabSegPublic" onclick="setTabSwitcherSegment('public')" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span>العامة</span>
+            <span id="segPublicCount" class="px-1.5 py-0.5 rounded-md bg-black/20 text-[10px] font-black">1</span>
+          </button>
+          <button type="button" id="tabSegPrivate" onclick="setTabSwitcherSegment('private')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span>الخاصة</span>
+            <span id="segPrivateCount" class="px-1.5 py-0.5 rounded-md bg-purple-600/30 text-purple-300 text-[10px] font-black">0</span>
+          </button>
+          <button type="button" id="tabSegHistory" onclick="setTabSwitcherSegment('history')" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+            <span>السجل</span>
+            <span id="browsingHistoryCountText" class="text-[10px] opacity-75">0</span>
+          </button>
         </div>
+        <span id="modalTabsCountText" class="hidden">1</span>
+        <button type="button" onclick="closeTabsModal()" class="w-10 h-10 rounded-2xl surface-input flex items-center justify-center text-sm font-extrabold">✕</button>
       </div>
-      <div id="modalTabsList" class="space-y-2.5 max-h-[46vh] overflow-y-auto shrink-0 pr-0.5"></div>
-      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-subtle shrink-0">
-        <button onclick="addNewTab(false)" class="py-3 rounded-2xl btn-primary text-sm font-extrabold">+ تبويب جديد</button>
-        <button onclick="addNewTab(true)" class="py-3 rounded-2xl bg-purple-900 text-purple-100 text-sm font-extrabold">+ تبويب خفي</button>
+    </div>
+
+    <!-- Main Chromium Grid Area -->
+    <div class="flex-1 overflow-y-auto p-3.5">
+      <div class="max-w-3xl mx-auto">
+        <div id="modalTabsList" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <div id="modalBrowsingHistoryList" class="hidden space-y-2"></div>
       </div>
-      <div class="pt-2 border-t border-subtle flex-1 min-h-0 flex flex-col space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-extrabold">
-          <span>سجل التصفح (Browsing History: <span id="browsingHistoryCountText">0</span>)</span>
-        </div>
-        <div id="modalBrowsingHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
+    </div>
+
+    <!-- Bottom Chrome-Style Action Bar -->
+    <div class="surface-card border-t border-subtle px-4 py-3 shrink-0">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
+        <button type="button" id="btnChromiumNewTab" onclick="addNewTabForActiveSegment()" class="flex-1 py-3 rounded-2xl btn-primary text-sm font-extrabold flex items-center justify-center gap-2 shadow">
+          <span>＋</span>
+          <span id="btnChromiumNewTabLabel">تبويب جديد</span>
+        </button>
+        <button type="button" onclick="closeAllTabsInCurrentSegment()" class="px-4 py-3 rounded-2xl surface-input text-red-400 text-xs font-extrabold">
+          إغلاق الكل
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
   <!-- MODAL 2B: LONG-PRESS LINK / VIDEO ACTION MENU (Open in Background Tab)-->
   <!-- ===================================================================== -->
   <div id="modalLongPressMenu" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1444,6 +1426,17 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     window.openQuickShortcut = openQuickShortcut;
 
     function goHomeStartPage() {
+      var omni = document.getElementById('topOmniInput');
+      if (omni) omni.value = '';
+      var cur = getCurrentTab();
+      if (cur) {
+        cur.url = '';
+        cur.title = cur.incognito ? 'تبويب خاص' : 'تبويب جديد';
+        cur.scannedMediaItems = [];
+        cur.pageRealTitle = '';
+      }
+      STATE.currentPageRealTitle = '';
+      STATE.scannedMediaItems = [];
       document.getElementById('browserStartScreen').classList.remove('hidden');
       document.getElementById('browserActiveWorkspace').classList.add('hidden');
       document.getElementById('floatingDownloadFab').classList.add('hidden');
@@ -1453,6 +1446,9 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       if (aud) { aud.pause(); aud.removeAttribute('src'); }
       document.getElementById('websiteMainIframe').src = 'about:blank';
       STATE.detectedMedia = null;
+      syncTopBarTabs();
+      persistOpenTabsToStorage();
+      updateFloatingButtonVisibility();
       if (typeof syncNativeBrowserVisibility === 'function') syncNativeBrowserVisibility();
     }
     window.goHomeStartPage = goHomeStartPage;
@@ -3871,6 +3867,8 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           return {
             id: String(d.id || ''),
             isHlsStream: !!d.isHlsStream,
+            hlsSegmentUrls: (d.isHlsStream && st !== 'completed' && Array.isArray(d.hlsSegmentUrls)) ? d.hlsSegmentUrls : undefined,
+            hlsInitMapUrl: (d.isHlsStream && st !== 'completed' && d.hlsInitMapUrl) ? d.hlsInitMapUrl : '',
             isYtdlpJob: !!d.isYtdlpJob,
             isDirectNativeJob: !!d.isDirectNativeJob,
             youtubeId: String(d.youtubeId || ''),
@@ -4028,6 +4026,15 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       for (var i = 0; i < STATE.downloads.length; i++) {
         var t = STATE.downloads[i];
         if (t.id === taskId) {
+          if (t.isHlsStream && t.status === 'paused' && Array.isArray(t.hlsSegmentUrls) && t.hlsSegmentUrls.length > 0 && window.AndroidBridge && typeof window.AndroidBridge.startNativeHlsJob === 'function') {
+            t.status = 'queued';
+            try {
+              window.AndroidBridge.startNativeHlsJob(t.id, JSON.stringify(t.hlsSegmentUrls), t.hlsInitMapUrl || '', t.fileName, '');
+              notify('تم استئناف التحميل من آخر نقطة محفوظة');
+            } catch (e) {}
+            persistCompletedDownloads();
+            break;
+          }
           if (t.isYtdlpJob || t.isDirectNativeJob) {
             if (t.status === 'active' || t.status === 'queued') {
               t.status = 'paused';
@@ -4230,13 +4237,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             '<button onclick="toggleTaskPause(\'' + d.id + '\')" class="px-3 py-1.5 rounded-xl surface-input text-xs font-bold">' + (d.status === 'paused' ? 'استئناف' : 'إيقاف مؤقت') + '</button>';
         }
 
-        var tArr = d.threadProgress || [100, 100, 100, 100, 100, 100, 100, 100];
-        var threadsHtml = '<div class="thread-grid mt-1.5">';
-        for (var t = 0; t < tArr.length; t++) {
-          var tp = d.status === 'completed' ? 100 : (tArr[t] || 0);
-          threadsHtml += '<div class="h-1.5 rounded bg-black/25 overflow-hidden"><div class="h-full" style="width:' + tp + '%; background:var(--accent);"></div></div>';
-        }
-        threadsHtml += '</div>';
+        var threadsHtml = '';
 
         html += '<div class="surface-card rounded-2xl p-3.5 space-y-2">' +
           '<div class="flex items-start justify-between gap-2">' +
@@ -4320,24 +4321,120 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     }
     window.openHistoryUrlFromModal = openHistoryUrlFromModal;
 
+    STATE.tabSwitcherSegment = 'public';
+
+    function setTabSwitcherSegment(seg) {
+      STATE.tabSwitcherSegment = seg || 'public';
+      openTabsModal();
+    }
+    window.setTabSwitcherSegment = setTabSwitcherSegment;
+
+    function addNewTabForActiveSegment() {
+      addNewTab(STATE.tabSwitcherSegment === 'private');
+    }
+    window.addNewTabForActiveSegment = addNewTabForActiveSegment;
+
+    function closeCurrentTabNow() {
+      var cur = getCurrentTab();
+      if (cur) closeTabById(cur.id, true);
+    }
+    window.closeCurrentTabNow = closeCurrentTabNow;
+
+    function closeAllTabsInCurrentSegment() {
+      var isPriv = STATE.tabSwitcherSegment === 'private';
+      var remaining = STATE.tabs.filter(function(t) { return !!t.incognito !== isPriv; });
+      if (remaining.length === 0) {
+        var freshId = 'tab-' + Date.now();
+        STATE.tabs = [{ id: freshId, title: isPriv ? 'تبويب خاص' : 'تبويب جديد', url: '', incognito: isPriv, history: [], openerTabId: '' }];
+        STATE.activeTabId = freshId;
+        goHomeStartPage();
+      } else {
+        STATE.tabs = remaining;
+        if (!STATE.tabs.some(function(t) { return t.id === STATE.activeTabId; })) {
+          STATE.activeTabId = STATE.tabs[STATE.tabs.length - 1].id;
+        }
+        switchToTab(STATE.activeTabId);
+      }
+      syncTopBarTabs();
+      persistOpenTabsToStorage();
+      if (!document.getElementById('modalTabs').classList.contains('hidden')) openTabsModal();
+      notify(isPriv ? 'تم إغلاق كل التبويبات الخاصة' : 'تم إغلاق كل التبويبات العامة');
+    }
+    window.closeAllTabsInCurrentSegment = closeAllTabsInCurrentSegment;
+
     function openTabsModal() {
       syncTopBarTabs();
+      var pubTabs = STATE.tabs.filter(function(t) { return !t.incognito; });
+      var privTabs = STATE.tabs.filter(function(t) { return !!t.incognito; });
+
+      var pubCnt = document.getElementById('segPublicCount');
+      var privCnt = document.getElementById('segPrivateCount');
+      if (pubCnt) pubCnt.textContent = String(pubTabs.length);
+      if (privCnt) privCnt.textContent = String(privTabs.length);
+
+      var seg = STATE.tabSwitcherSegment || 'public';
+      var segBtns = { public: document.getElementById('tabSegPublic'), private: document.getElementById('tabSegPrivate'), history: document.getElementById('tabSegHistory') };
+      Object.keys(segBtns).forEach(function(k) {
+        var b = segBtns[k];
+        if (!b) return;
+        b.classList.remove('btn-primary', 'bg-purple-700', 'text-white');
+        if (k === seg) {
+          if (k === 'private') b.classList.add('bg-purple-700', 'text-white');
+          else b.classList.add('btn-primary');
+        }
+      });
+
+      var newLbl = document.getElementById('btnChromiumNewTabLabel');
+      if (newLbl) newLbl.textContent = seg === 'private' ? 'تبويب خاص جديد' : 'تبويب جديد';
+
       var listEl = document.getElementById('modalTabsList');
-      var html = '';
-      for (var i = 0; i < STATE.tabs.length; i++) {
-        var t = STATE.tabs[i];
-        var isCur = t.id === STATE.activeTabId;
-        html += '<div class="p-3.5 rounded-2xl surface-input flex items-center justify-between gap-2.5 ' + (isCur ? 'ring-2 ring-amber-500' : '') + '">' +
-          '<span class="w-7 h-7 rounded-lg surface-card flex items-center justify-center text-[11px] font-black shrink-0">' + (i + 1) + '</span>' +
-          '<div class="min-w-0 flex-1 cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
-            '<span class="font-extrabold text-sm truncate block" dir="auto">' + (t.incognito ? '🕵️ ' : '') + esc(t.title) + '</span>' +
-            '<span class="text-[11px] text-subtle font-mono truncate block mt-0.5" dir="ltr">' + esc(t.url || 'صفحة البداية') + '</span>' +
-          '</div>' +
-          (STATE.tabs.length > 1 ? '<button onclick="closeTabById(\'' + t.id + '\')" class="w-9 h-9 rounded-xl surface-card text-red-500 text-sm font-extrabold shrink-0">✕</button>' : '') +
-        '</div>';
-      }
-      listEl.innerHTML = html;
+      var histEl = document.getElementById('modalBrowsingHistoryList');
       renderBrowsingHistoryInModal();
+
+      if (seg === 'history') {
+        listEl.classList.add('hidden');
+        histEl.classList.remove('hidden');
+      } else {
+        histEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        var group = seg === 'private' ? privTabs : pubTabs;
+        if (group.length === 0) {
+          listEl.innerHTML = '<div class="col-span-2 sm:col-span-3 surface-card rounded-3xl p-8 text-center space-y-2">' +
+            '<p class="font-extrabold text-sm">' + (seg === 'private' ? 'لا توجد تبويبات خاصة' : 'لا توجد تبويبات مفتوحة') + '</p>' +
+            '<button type="button" onclick="addNewTabForActiveSegment()" class="px-4 py-2 rounded-xl btn-primary text-xs font-extrabold">+ فتح تبويب</button>' +
+          '</div>';
+        } else {
+          var html = '';
+          for (var i = 0; i < group.length; i++) {
+            var t = group[i];
+            var isCur = t.id === STATE.activeTabId;
+            var host = '';
+            try { if (t.url && /^https?:\/\//i.test(t.url)) host = new URL(t.url).hostname.replace(/^www\./, ''); } catch (e) {}
+            var letter = (host || t.title || 'C').charAt(0).toUpperCase();
+            var ringCls = isCur ? (t.incognito ? 'ring-2 ring-purple-500' : 'ring-2 ring-amber-400') : 'border border-subtle';
+            var headerBg = t.incognito ? 'bg-purple-950/70' : 'surface-input';
+
+            html += '<div class="surface-card rounded-2xl overflow-hidden flex flex-col shadow-md ' + ringCls + '">' +
+              '<div class="' + headerBg + ' px-2.5 py-2 flex items-center justify-between gap-1.5">' +
+                '<div class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
+                  '<span class="w-5 h-5 rounded-md ' + (t.incognito ? 'bg-purple-600 text-white' : 'btn-primary') + ' flex items-center justify-center text-[10px] font-black shrink-0">' + esc(letter) + '</span>' +
+                  '<span class="font-extrabold text-xs truncate" dir="auto">' + esc(t.title || 'تبويب جديد') + '</span>' +
+                '</div>' +
+                '<button type="button" onclick="closeTabById(\'' + t.id + '\')" class="w-7 h-7 rounded-lg bg-black/20 hover:bg-red-500/30 text-xs font-extrabold flex items-center justify-center shrink-0" title="إغلاق">✕</button>' +
+              '</div>' +
+              '<div class="p-3 h-28 flex flex-col justify-between cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
+                '<div class="text-xs font-bold line-clamp-2 leading-relaxed" dir="auto">' + esc(t.title || (t.incognito ? 'تصفح خاص' : 'الصفحة الرئيسية')) + '</div>' +
+                '<div class="flex items-center justify-between gap-1 text-[10px] text-subtle font-mono">' +
+                  '<span class="truncate" dir="ltr">' + esc(host || 'CruzDM') + '</span>' +
+                  '<span class="shrink-0 font-sans font-bold">#' + (i + 1) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }
+          listEl.innerHTML = html;
+        }
+      }
+
       document.getElementById('modalTabs').classList.remove('hidden');
       armBackHistoryGuard();
       syncNativeBrowserVisibility();
@@ -4350,8 +4447,9 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     function addNewTab(inc) {
       var prevTabId = STATE.activeTabId || '';
       var id = 'tab-' + Date.now();
-      STATE.tabs.push({ id: id, title: inc ? 'صفحة خفية' : 'صفحة جديدة', url: '', incognito: !!inc, history: [], openerTabId: prevTabId });
+      STATE.tabs.push({ id: id, title: inc ? 'تبويب خاص' : 'تبويب جديد', url: '', incognito: !!inc, history: [], openerTabId: prevTabId });
       STATE.activeTabId = id;
+      STATE.tabSwitcherSegment = inc ? 'private' : 'public';
       closeTabsModal();
       goHomeStartPage();
       syncTopBarTabs();
@@ -4360,7 +4458,6 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     }
     window.addNewTab = addNewTab;
 
-    // Problem 2: Open external/new-window links inside a new internal tab and show "Opened in a new tab."
     function openUrlInNewInternalTab(targetUrl) {
       if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;
       if (STATE.adBlockEnabled && isAdOrTrackerUrl(targetUrl)) {
@@ -4370,7 +4467,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       var prevTabId = STATE.activeTabId || (STATE.tabs[0] && STATE.tabs[0].id) || '';
       var cur = getCurrentTab();
       var id = 'tab-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-      var shortTitle = targetUrl.replace(/^https?:\/\/(www\.)?/, '').slice(0, 28) || 'New Tab';
+      var shortTitle = deriveCleanLabelFromUrl(targetUrl);
       STATE.tabs.push({
         id: id,
         title: shortTitle,
@@ -4386,7 +4483,6 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       document.getElementById('browserStartScreen').classList.add('hidden');
       document.getElementById('browserActiveWorkspace').classList.remove('hidden');
       navigateToUrl(targetUrl, true);
-      notify('Opened in a new tab.');
       armBackHistoryGuard();
     }
     window.openUrlInNewInternalTab = openUrlInNewInternalTab;
@@ -4408,7 +4504,6 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       }
     }
 
-    // Called by MainActivity.java when the background tab's real <title> is fetched in the background
     window.onBackgroundTabTitleResolved = function(tabId, fetchedTitle) {
       var cleanFetched = cleanVideoTitleText(fetchedTitle) || String(fetchedTitle || '').trim().slice(0, 90);
       if (!cleanFetched) return;
@@ -4421,9 +4516,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           }
           persistOpenTabsToStorage();
           var modal = document.getElementById('modalTabs');
-          if (modal && !modal.classList.contains('hidden')) {
-            openTabsModal();
-          }
+          if (modal && !modal.classList.contains('hidden')) openTabsModal();
           break;
         }
       }
@@ -4438,7 +4531,6 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       var cur = getCurrentTab();
       var curTitleNorm = String((cur && cur.title) || STATE.currentPageRealTitle || '').trim().toLowerCase();
       var candTitle = cleanVideoTitleText(customTitle) || String(customTitle || '').trim();
-      // NEVER let a background tab inherit the current tab's title!
       if (!candTitle || candTitle.toLowerCase() === curTitleNorm || /^https?:\/\//i.test(candTitle)) {
         candTitle = deriveCleanLabelFromUrl(targetUrl);
       }
@@ -4459,32 +4551,24 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       if (!bgTab.incognito) {
         recordBrowsingHistoryEntry(targetUrl, candTitle);
       }
-      // Fetch the real <title> of the background tab asynchronously without switching tabs!
       if (window.AndroidBridge && typeof window.AndroidBridge.fetchBackgroundTabTitle === 'function') {
         try { window.AndroidBridge.fetchBackgroundTabTitle(id, targetUrl); } catch (e) {}
       }
-      notify('تم الفتح في تبويب بالخلفية (' + STATE.tabs.length + ' تبويب)');
+      notify('فُتح في تبويب بالخلفية (' + STATE.tabs.length + ')');
     }
+    window.openUrlInBackgroundTab = openUrlInBackgroundTab;
 
     function closeAllTabsExceptCurrent() {
-      var cur = getCurrentTab();
-      if (!cur) return;
-      STATE.tabs = [cur];
-      STATE.activeTabId = cur.id;
-      syncTopBarTabs();
-      persistOpenTabsToStorage();
-      openTabsModal();
-      notify('تم إغلاق بقية التبويبات');
+      closeAllTabsInCurrentSegment();
     }
     window.closeAllTabsExceptCurrent = closeAllTabsExceptCurrent;
-    window.openUrlInBackgroundTab = openUrlInBackgroundTab;
 
     function openLongPressModal(targetUrl, labelTitle) {
       if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;
       STATE.longPressTarget = { url: targetUrl, title: labelTitle || '' };
       var tEl = document.getElementById('lpMenuTitle');
       var uEl = document.getElementById('lpMenuUrl');
-      if (tEl) tEl.textContent = labelTitle || 'خيارات الرابط / الفيديو';
+      if (tEl) tEl.textContent = labelTitle || 'خيارات الرابط';
       if (uEl) uEl.textContent = targetUrl;
       document.getElementById('modalLongPressMenu').classList.remove('hidden');
       syncNativeBrowserVisibility();
@@ -4501,24 +4585,18 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       var tgt = STATE.longPressTarget;
       closeLongPressModal();
       if (!tgt || !tgt.url) return;
-      if (action === 'bg_tab') {
-        openUrlInBackgroundTab(tgt.url, tgt.title, false);
-      } else if (action === 'fg_tab') {
-        openUrlInNewInternalTab(tgt.url);
-      } else if (action === 'copy') {
-        fallbackCopyLink(tgt.url);
-      }
+      if (action === 'bg_tab') openUrlInBackgroundTab(tgt.url, tgt.title, false);
+      else if (action === 'fg_tab') openUrlInNewInternalTab(tgt.url);
+      else if (action === 'copy') fallbackCopyLink(tgt.url);
     }
     window.handleLongPressOption = handleLongPressOption;
 
     function switchToTab(id) {
-      // Save current tab's detected media & real title before switching
       var prevTab = getCurrentTab();
       if (prevTab) {
         prevTab.scannedMediaItems = (STATE.scannedMediaItems || []).slice();
         prevTab.pageRealTitle = STATE.currentPageRealTitle || prevTab.title || '';
       }
-
       STATE.activeTabId = id;
       closeTabsModal();
       var cur = getCurrentTab();
@@ -4536,26 +4614,22 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           updateFloatingButtonVisibility();
         }
       } else {
-        STATE.scannedMediaItems = [];
-        STATE.currentPageRealTitle = '';
-        updateFloatingButtonVisibility();
-        document.getElementById('topOmniInput').value = '';
         goHomeStartPage();
       }
     }
     window.switchToTab = switchToTab;
 
-    // Problem 2: If the user closes the tab, return to the previous tab
+    // Request 8: Close any tab cleanly — EVEN IF IT IS THE ONLY TAB!
     function closeTabById(id, closeModalAfter) {
       if (STATE.tabs.length <= 1) {
-        if (STATE.tabs[0]) {
-          STATE.tabs[0].url = '';
-          STATE.tabs[0].title = 'صفحة جديدة';
-          STATE.tabs[0].history = [];
-          document.getElementById('topOmniInput').value = '';
-          goHomeStartPage();
-          syncTopBarTabs();
-        }
+        var wasInc = STATE.tabs[0] ? !!STATE.tabs[0].incognito : false;
+        var freshId = 'tab-' + Date.now();
+        STATE.tabs = [{ id: freshId, title: wasInc ? 'تبويب خاص' : 'تبويب جديد', url: '', incognito: wasInc, history: [], openerTabId: '' }];
+        STATE.activeTabId = freshId;
+        goHomeStartPage();
+        if (closeModalAfter) closeTabsModal();
+        else if (!document.getElementById('modalTabs').classList.contains('hidden')) openTabsModal();
+        notify('تم إغلاق الصفحة');
         return;
       }
       var closingTab = null;
@@ -7032,6 +7106,8 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         fileName: buildUniqueHlsFileName(job.baseTitle, job.qualityLabel, 'ts', taskId),
         candidateUrls: [],
         streamUrl: job.playlistUrl,
+        hlsSegmentUrls: job.segmentUrls.slice(),
+        hlsInitMapUrl: job.initMapUrl || '',
         directCdnUrl: '',
         quality: job.qualityLabel,
         ext: 'ts',

@@ -78,7 +78,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     var badge = document.createElement('span');
     badge.id = 'af-injected-version-badge';
     badge.dir = 'ltr';
-    badge.textContent = "v2.0.0";
+    badge.textContent = "v3.0.0";
     var shapeCss = "rounded" === 'circle'
       ? 'min-width:26px;height:26px;padding:0 6px;border-radius:999px;'
       : ("rounded" === 'pill' ? 'height:22px;padding:0 9px;border-radius:999px;' : 'height:23px;padding:0 8px;border-radius:7px;');
@@ -1727,6 +1727,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         playlistId: listId || '',
         isPlaylist: !!listId,
         title: 'فيديو يوتيوب',
+        thumbUrl: videoId ? ('https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg') : '',
         durationSec: 360,
         verifiedVideoStreams: initialPack.videoStreams,
         verifiedAudioStreams: initialPack.audioStreams,
@@ -2968,7 +2969,17 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       pane.innerHTML = html;
     }
 
-    function reloadCurrentPage() { submitTopOmni(); }
+    function reloadCurrentPage() {
+      var cur = getCurrentTab();
+      if (hasNativeBrowserBridge() && cur && cur.url && /^https?:\/\//i.test(cur.url) && !parseYtId(cur.url)) {
+        try {
+          window.AndroidBridge.reloadNativeBrowser();
+          notify('جاري تحديث الصفحة...');
+          return;
+        } catch (e) {}
+      }
+      submitTopOmni();
+    }
     window.reloadCurrentPage = reloadCurrentPage;
 
     // =========================================================================
@@ -3198,6 +3209,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           youtubeId: parseYtId(srcUrl) || '',
           isPlaylist: false,
           title: title,
+          thumbUrl: res.thumbnail || (parseYtId(srcUrl) ? ('https://i.ytimg.com/vi/' + parseYtId(srcUrl) + '/hqdefault.jpg') : ''),
           durationSec: dur,
           isYtdlpExtracted: true,
           verifiedVideoStreams: videoStreams,
@@ -3251,6 +3263,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         formatSelector: s.formatSelector || (s.height ? ('bestvideo[height<=' + s.height + '][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=' + s.height + ']+bestaudio/best') : 'best'),
         isAudioOnly: s.type === 'audio',
         title: customTitle,
+        thumbUrl: (m && m.thumbUrl) || (getCurrentTab() && (getCurrentTab().pageThumbUrl || getCurrentTab().thumbDataUrl)) || (STATE.tabThumbnails && getCurrentTab() && STATE.tabThumbnails[getCurrentTab().id]) || '',
         fileName: fileName,
         candidateUrls: (s.urls || []).slice(),
         streamUrl: useNativeYtdlp ? m.url : ((s.urls && s.urls[0]) || m.url),
@@ -4110,42 +4123,91 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     window.deleteTaskAndCache = deleteTaskAndCache;
 
     function pauseAllTasks() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.pauseAllNativeJobs === 'function') {
+        try { window.AndroidBridge.pauseAllNativeJobs(); } catch (e) {}
+      }
       if (STATE.hlsJob && STATE.hlsJob.active) {
-        pauseActiveHlsDownload();
+        try { pauseActiveHlsDownload(); } catch (e) {}
+      }
+      if (STATE.hlsJobsById) {
+        Object.keys(STATE.hlsJobsById).forEach(function(jid) {
+          var j = STATE.hlsJobsById[jid];
+          if (j) {
+            j.active = false;
+            j.waitingForInternet = false;
+            if (j.status !== 'Completed') j.status = 'Paused';
+          }
+        });
       }
       for (var i = 0; i < STATE.downloads.length; i++) {
         var t = STATE.downloads[i];
-        if (t.isHlsStream) continue;
         if (t.status === 'active' || t.status === 'queued') {
           t.status = 'paused';
+          t.realSpeedBps = 0;
           t.aborted = true;
+          if (window.AndroidBridge && typeof window.AndroidBridge.pauseNativeHlsJob === 'function') {
+            try { window.AndroidBridge.pauseNativeHlsJob(t.id); } catch (e) {}
+          }
           if (t.abortControllers) {
             for (var c = 0; c < t.abortControllers.length; c++) {
               try { t.abortControllers[c].abort(); } catch (e) {}
             }
+            t.abortControllers = [];
           }
         }
       }
       persistCompletedDownloads();
       updateDownloadCounters();
       renderDownloadsList();
+      notify('تم إيقاف جميع التنزيلات مؤقتاً');
     }
     window.pauseAllTasks = pauseAllTasks;
 
     function resumeAllTasks() {
-      if (STATE.hlsJob && !STATE.hlsJob.active && canResumeHlsJob()) {
-        resumeHlsDownload();
+      if (window.AndroidBridge && typeof window.AndroidBridge.resumeAllNativeJobs === 'function') {
+        try { window.AndroidBridge.resumeAllNativeJobs(); } catch (e) {}
       }
+      var anyResumed = false;
       for (var i = 0; i < STATE.downloads.length; i++) {
         var t = STATE.downloads[i];
-        if (t.isHlsStream) continue;
         if (t.status === 'paused') {
+          anyResumed = true;
           t.status = 'queued';
+          t.aborted = false;
+          if (t.isHlsStream) {
+            var job = (STATE.hlsJobsById && STATE.hlsJobsById[t.id]) || ((STATE.hlsJob && STATE.hlsJob.taskId === t.id) ? STATE.hlsJob : null);
+            if (job && job.isNativeJavaJob && window.AndroidBridge && typeof window.AndroidBridge.resumeNativeHlsJob === 'function') {
+              try { window.AndroidBridge.resumeNativeHlsJob(t.id); } catch (e) {}
+            } else if (Array.isArray(t.hlsSegmentUrls) && t.hlsSegmentUrls.length > 0 && window.AndroidBridge && typeof window.AndroidBridge.startNativeHlsJob === 'function') {
+              try { window.AndroidBridge.startNativeHlsJob(t.id, JSON.stringify(t.hlsSegmentUrls), t.hlsInitMapUrl || '', t.fileName, ''); } catch (e) {}
+            } else if (job && !job.active) {
+              STATE.hlsJob = job;
+              try { resumeHlsDownload(); } catch (e) {}
+            }
+          } else if (t.isYtdlpJob) {
+            var resOk = false;
+            if (window.AndroidBridge && typeof window.AndroidBridge.resumeNativeHlsJob === 'function') {
+              try { resOk = !!window.AndroidBridge.resumeNativeHlsJob(t.id); } catch (e) {}
+            }
+            if (!resOk && window.AndroidBridge && typeof window.AndroidBridge.startNativeYtdlpJob === 'function') {
+              try { window.AndroidBridge.startNativeYtdlpJob(t.id, t.streamUrl, t.formatSelector || 'best', t.fileName, '', !!t.isAudioOnly); } catch (e) {}
+            }
+          } else if (t.isDirectNativeJob) {
+            var dirOk = false;
+            if (window.AndroidBridge && typeof window.AndroidBridge.resumeNativeHlsJob === 'function') {
+              try { dirOk = !!window.AndroidBridge.resumeNativeHlsJob(t.id); } catch (e) {}
+            }
+            if (!dirOk && window.AndroidBridge && typeof window.AndroidBridge.startNativeDirectJob === 'function') {
+              try { window.AndroidBridge.startNativeDirectJob(t.id, t.streamUrl, t.fileName, 'video/mp4', ''); } catch (e) {}
+            }
+          }
         }
       }
       checkDownloadQueue();
+      persistCompletedDownloads();
       updateDownloadCounters();
       renderDownloadsList();
+      if (anyResumed) notify('تم استئناف جميع التنزيلات');
     }
     window.resumeAllTasks = resumeAllTasks;
 
@@ -4239,8 +4301,14 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
 
         var threadsHtml = '';
 
+        var thumbSrc = d.thumbUrl || '';
+        var thumbBoxHtml = thumbSrc
+          ? ('<img src="' + esc(thumbSrc) + '" class="w-16 h-12 rounded-xl object-cover bg-black/40 shrink-0 border border-subtle" alt="" />')
+          : ('<div class="w-16 h-12 rounded-xl surface-input flex items-center justify-center shrink-0 text-amber-400 font-black text-xs">' + esc((d.ext || 'MP4').toUpperCase()) + '</div>');
+
         html += '<div class="surface-card rounded-2xl p-3.5 space-y-2">' +
-          '<div class="flex items-start justify-between gap-2">' +
+          '<div class="flex items-start justify-between gap-2.5">' +
+            thumbBoxHtml +
             '<div class="min-w-0 flex-1">' +
               '<div class="flex items-center gap-1.5 mb-1">' +
                 '<span class="px-2 py-0.5 rounded surface-input text-[10px] font-extrabold">' + esc(d.quality) + '</span>' +
@@ -4321,6 +4389,33 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     }
     window.openHistoryUrlFromModal = openHistoryUrlFromModal;
 
+
+    STATE.tabThumbnails = STATE.tabThumbnails || {};
+
+    window.onTabThumbnailCaptured = function(capturedUrl, dataUrl) {
+      if (!dataUrl) return;
+      var matched = false;
+      for (var i = 0; i < STATE.tabs.length; i++) {
+        var t = STATE.tabs[i];
+        if (capturedUrl && t.url && t.url.split('#')[0] === capturedUrl.split('#')[0]) {
+          STATE.tabThumbnails[t.id] = dataUrl;
+          t.thumbDataUrl = dataUrl;
+          matched = true;
+        }
+      }
+      if (!matched) {
+        var cur = getCurrentTab();
+        if (cur) {
+          STATE.tabThumbnails[cur.id] = dataUrl;
+          cur.thumbDataUrl = dataUrl;
+        }
+      }
+      var modal = document.getElementById('modalTabs');
+      if (modal && !modal.classList.contains('hidden')) {
+        openTabsModal();
+      }
+    };
+
     STATE.tabSwitcherSegment = 'public';
 
     function setTabSwitcherSegment(seg) {
@@ -4364,6 +4459,12 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
 
     function openTabsModal() {
       syncTopBarTabs();
+      if (window.AndroidBridge && typeof window.AndroidBridge.captureTabThumbnail === 'function') {
+        try {
+          var curT = getCurrentTab();
+          window.AndroidBridge.captureTabThumbnail((curT && curT.url) || '');
+        } catch (e) {}
+      }
       var pubTabs = STATE.tabs.filter(function(t) { return !t.incognito; });
       var privTabs = STATE.tabs.filter(function(t) { return !!t.incognito; });
 
@@ -4414,6 +4515,23 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             var ringCls = isCur ? (t.incognito ? 'ring-2 ring-purple-500' : 'ring-2 ring-amber-400') : 'border border-subtle';
             var headerBg = t.incognito ? 'bg-purple-950/70' : 'surface-input';
 
+            var tabThumb = (STATE.tabThumbnails && STATE.tabThumbnails[t.id]) || t.thumbDataUrl || '';
+            var bodyContentHtml = tabThumb
+              ? ('<div class="relative h-32 bg-black/40 overflow-hidden cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
+                   '<img src="' + tabThumb + '" class="w-full h-full object-cover object-top" alt="" />' +
+                   '<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2.5 py-1.5 flex items-center justify-between text-[10px] text-white font-mono">' +
+                     '<span class="truncate" dir="ltr">' + esc(host || 'CruzDM') + '</span>' +
+                     '<span class="shrink-0 font-sans font-bold">#' + (i + 1) + '</span>' +
+                   '</div>' +
+                 '</div>')
+              : ('<div class="p-3 h-32 flex flex-col justify-between cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
+                   '<div class="text-xs font-bold line-clamp-2 leading-relaxed" dir="auto">' + esc(t.title || (t.incognito ? 'تصفح خاص' : 'الصفحة الرئيسية')) + '</div>' +
+                   '<div class="flex items-center justify-between gap-1 text-[10px] text-subtle font-mono">' +
+                     '<span class="truncate" dir="ltr">' + esc(host || 'CruzDM') + '</span>' +
+                     '<span class="shrink-0 font-sans font-bold">#' + (i + 1) + '</span>' +
+                   '</div>' +
+                 '</div>');
+
             html += '<div class="surface-card rounded-2xl overflow-hidden flex flex-col shadow-md ' + ringCls + '">' +
               '<div class="' + headerBg + ' px-2.5 py-2 flex items-center justify-between gap-1.5">' +
                 '<div class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
@@ -4422,13 +4540,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
                 '</div>' +
                 '<button type="button" onclick="closeTabById(\'' + t.id + '\')" class="w-7 h-7 rounded-lg bg-black/20 hover:bg-red-500/30 text-xs font-extrabold flex items-center justify-center shrink-0" title="إغلاق">✕</button>' +
               '</div>' +
-              '<div class="p-3 h-28 flex flex-col justify-between cursor-pointer" onclick="switchToTab(\'' + t.id + '\')">' +
-                '<div class="text-xs font-bold line-clamp-2 leading-relaxed" dir="auto">' + esc(t.title || (t.incognito ? 'تصفح خاص' : 'الصفحة الرئيسية')) + '</div>' +
-                '<div class="flex items-center justify-between gap-1 text-[10px] text-subtle font-mono">' +
-                  '<span class="truncate" dir="ltr">' + esc(host || 'CruzDM') + '</span>' +
-                  '<span class="shrink-0 font-sans font-bold">#' + (i + 1) + '</span>' +
-                '</div>' +
-              '</div>' +
+              bodyContentHtml +
             '</div>';
           }
           listEl.innerHTML = html;
@@ -5529,6 +5641,8 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       var rawHtml = htmlContent || STATE.lastScannedHtml || '';
       if (rawHtml) {
         var extractedPageTitle = extractRealTitleFromHtmlString(rawHtml);
+        var extractedThumb = extractOgImageFromHtmlString(rawHtml, pageUrl);
+        if (extractedThumb && curTab) curTab.pageThumbUrl = extractedThumb;
         if (extractedPageTitle) {
           pageTitle = extractedPageTitle;
           STATE.currentPageRealTitle = extractedPageTitle;
@@ -6647,7 +6761,18 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       return s.slice(0, 80).trim();
     }
 
-    function extractRealTitleFromHtmlString(rawHtml) {
+    function extractOgImageFromHtmlString(rawHtml, baseUrl) {
+      if (!rawHtml) return '';
+      var m = rawHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+              rawHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
+              rawHtml.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+      if (m && m[1]) {
+        try { return new URL(m[1], baseUrl || 'https://example.com').href; } catch (e) { return m[1]; }
+      }
+      return '';
+    }
+
+        function extractRealTitleFromHtmlString(rawHtml) {
       if (!rawHtml) return '';
       var ogMatch = rawHtml.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ||
                     rawHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i) ||
@@ -6771,6 +6896,58 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       if (fullKey) STATE.hlsSavedSessions[fullKey] = job;
     }
 
+    function tryFallbackM3u8ViaNativeYtdlp(streamUrl, baseTitle) {
+      if (!hasNativeYtdlpBridge()) return false;
+      var curT = getCurrentTab();
+      var target = streamUrl || (curT && curT.url) || '';
+      if (!target || !/^https?:\/\//i.test(target)) return false;
+      try {
+        var jobId = 'dl-ytm3u8-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        var fName = buildUniqueHlsFileName(baseTitle || 'Video', 'HD', 'mp4');
+        var folderSnap = getSelectedFolderSnapshot();
+        var subFolder = (folderSnap && folderSnap.isCustom && folderSnap.folderName && folderSnap.folderName !== 'Downloads') ? folderSnap.folderName : '';
+        var task = {
+          id: jobId,
+          isYtdlpJob: true,
+          title: baseTitle || 'Video',
+          thumbUrl: (curT && (curT.pageThumbUrl || curT.thumbDataUrl)) || (STATE.tabThumbnails && curT && STATE.tabThumbnails[curT.id]) || '',
+          fileName: fName,
+          streamUrl: target,
+          formatSelector: 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
+          isAudioOnly: false,
+          quality: 'Auto (yt-dlp)',
+          ext: 'mp4',
+          mediaType: 'video',
+          totalBytes: 0,
+          downloadedBytes: 0,
+          lastSecBytes: 0,
+          realSpeedBps: 0,
+          muxProgressPct: 0,
+          threadsCount: 4,
+          threadProgress: [0, 0, 0, 0],
+          status: 'queued',
+          savedToDevice: false,
+          savedFolderName: '',
+          targetFolder: folderSnap,
+          aborted: false,
+          abortControllers: [],
+          finalBlob: null
+        };
+        STATE.downloads.push(task);
+        persistCompletedDownloads();
+        closeHlsModal();
+        switchTabView('downloads');
+        updateDownloadCounters();
+        renderDownloadsList();
+        window.AndroidBridge.setNativeMaxConcurrent(STATE.maxConcurrent || 1);
+        window.AndroidBridge.startNativeYtdlpJob(jobId, target, task.formatSelector, fName, subFolder, false);
+        notify('تم تحويل البث المحمي إلى محرك yt-dlp التراتبي!');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function tryDownloadM3u8Item(idx) {
       var it = STATE.scannedMediaItems[idx];
       if (!it || !it.url) return;
@@ -6849,6 +7026,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         .then(function(manifestText) {
           var parsed = isMpdStream ? parseMpdManifest(manifestText, it.url) : parseM3u8Manifest(manifestText, it.url);
           if (parsed.protectedStream) {
+            if (tryFallbackM3u8ViaNativeYtdlp(it.url, baseTitle)) return;
             showHlsMessage('This stream is protected and cannot be downloaded.', '', false, false);
             notify('This stream is protected and cannot be downloaded.');
             return;
@@ -6856,6 +7034,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
 
           if (parsed.isMaster) {
             if (!parsed.variants || parsed.variants.length === 0) {
+              if (tryFallbackM3u8ViaNativeYtdlp(it.url, baseTitle)) return;
               showHlsMessage('Could not download this stream. The website may block it or use protection.', '', false, false);
               return;
             }
@@ -6864,6 +7043,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             showHlsModalState('hlsQualitySection');
           } else {
             if (!parsed.segments || parsed.segments.length === 0) {
+              if (tryFallbackM3u8ViaNativeYtdlp(it.url, baseTitle)) return;
               showHlsMessage('Could not download this stream. The website may block it or use protection.', '', false, false);
               return;
             }
@@ -6874,6 +7054,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         })
         .catch(function() {
           if (STATE.hlsJob && STATE.hlsJob.aborted) return;
+          if (tryFallbackM3u8ViaNativeYtdlp(it.url, baseTitle)) return;
           showHlsMessage('Could not download this stream. The website may block it or use protection.', '', false, false);
           notify('Could not download this stream. The website may block it or use protection.');
         });
@@ -7103,6 +7284,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         youtubeId: '',
         formatCode: job.qualityLabel,
         title: job.baseTitle,
+        thumbUrl: (getCurrentTab() && (getCurrentTab().pageThumbUrl || getCurrentTab().thumbDataUrl)) || (STATE.tabThumbnails && getCurrentTab() && STATE.tabThumbnails[getCurrentTab().id]) || '',
         fileName: buildUniqueHlsFileName(job.baseTitle, job.qualityLabel, 'ts', taskId),
         candidateUrls: [],
         streamUrl: job.playlistUrl,

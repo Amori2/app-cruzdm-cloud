@@ -51,6 +51,6 @@ jobs:
       - name: Publish Direct Release APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v-1795100694483
-          name: "CruzDM (2.0.0)"
+          tag_name: v-1795106385362
+          name: "CruzDM (3.0.0)"
           files: com_studio_cruzdm.apk

@@ -78,7 +78,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     var badge = document.createElement('span');
     badge.id = 'af-injected-version-badge';
     badge.dir = 'ltr';
-    badge.textContent = "v3.0.0";
+    badge.textContent = "v4.0.0";
     var shapeCss = "rounded" === 'circle'
       ? 'min-width:26px;height:26px;padding:0 6px;border-radius:999px;'
       : ("rounded" === 'pill' ? 'height:22px;padding:0 9px;border-radius:999px;' : 'height:23px;padding:0 8px;border-radius:7px;');
@@ -173,11 +173,11 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       } catch (e) {}
 
       // Problem 1: Make WebView look like a normal mobile Chrome browser & hide WebView-specific identifiers
-      var REALISTIC_MOBILE_UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+      var REALISTIC_MOBILE_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36';
       window.REALISTIC_MOBILE_UA = REALISTIC_MOBILE_UA;
       try {
         Object.defineProperty(navigator, 'userAgent', { get: function() { return REALISTIC_MOBILE_UA; }, configurable: true });
-        Object.defineProperty(navigator, 'appVersion', { get: function() { return '5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'; }, configurable: true });
+        Object.defineProperty(navigator, 'appVersion', { get: function() { return '5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36'; }, configurable: true });
         Object.defineProperty(navigator, 'vendor', { get: function() { return 'Google Inc.'; }, configurable: true });
         Object.defineProperty(navigator, 'platform', { get: function() { return 'Linux armv8l'; }, configurable: true });
         Object.defineProperty(navigator, 'webdriver', { get: function() { return false; }, configurable: true });
@@ -186,8 +186,8 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             return {
               brands: [
                 { brand: 'Not_A Brand', version: '8' },
-                { brand: 'Chromium', version: '120' },
-                { brand: 'Google Chrome', version: '120' }
+                { brand: 'Chromium', version: '131' },
+                { brand: 'Google Chrome', version: '131' }
               ],
               mobile: true,
               platform: 'Android',
@@ -195,9 +195,9 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
                 return Promise.resolve({
                   architecture: 'arm',
                   bitness: '64',
-                  model: 'Pixel 7',
+                  model: 'Pixel 8',
                   platform: 'Android',
-                  platformVersion: '13.0.0',
+                  platformVersion: '14.0.0',
                   uaFullVersion: '120.0.6099.144',
                   fullVersionList: [
                     { brand: 'Not_A Brand', version: '8.0.0.0' },
@@ -423,23 +423,26 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       <!-- STATE B: Active Browser Workspace -->
       <div id="browserActiveWorkspace" class="hidden flex-1 flex flex-col h-full">
 
-        <!-- Minimal Google-Style Navigation Strip -->
-        <div class="surface-card border-b border-subtle px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs shrink-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <button type="button" onclick="handleToolbarBackClick()" class="w-8 h-8 rounded-xl surface-input flex items-center justify-center font-bold text-sm shrink-0" title="رجوع">←</button>
-            <button type="button" onclick="reloadCurrentPage()" class="w-8 h-8 rounded-xl surface-input flex items-center justify-center font-bold text-sm shrink-0" title="تحديث">↻</button>
-            <span id="activePageStatusText" class="font-bold truncate text-xs px-1">...</span>
+        <!-- Minimal Chromium-Style Navigation Strip + Progress Line -->
+        <div class="surface-card border-b border-subtle shrink-0 relative">
+          <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button type="button" onclick="handleToolbarBackClick()" class="w-8 h-8 rounded-xl surface-input flex items-center justify-center font-bold text-sm shrink-0" title="رجوع">←</button>
+              <button type="button" id="btnReloadOrStop" onclick="handleReloadOrStopClick()" class="w-8 h-8 rounded-xl surface-input flex items-center justify-center font-bold text-sm shrink-0" title="تحديث">↻</button>
+              <span id="activePageStatusText" class="font-bold truncate text-xs px-1">...</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="navAdblockStateLabel" class="hidden"></span><span id="navAdblockCountLabel" class="hidden"></span>
+              <button id="btnUnifiedSmartDownload" onclick="openUnifiedSmartDownload()" class="h-8 px-3 rounded-xl btn-primary text-xs font-extrabold flex items-center gap-1 shadow-sm" title="تنزيل الفيديو">
+                <span>⬇ تنزيل</span>
+              </button>
+              <button type="button" onclick="closeCurrentTabNow()" class="w-8 h-8 rounded-xl surface-input text-red-400 flex items-center justify-center text-xs font-extrabold shrink-0" title="إغلاق الصفحة الحالية">✕</button>
+              <button id="btnProxyModeSwitch" onclick="toggleWebProxyMode()" class="hidden"></button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span id="navAdblockStateLabel" class="hidden"></span><span id="navAdblockCountLabel" class="hidden"></span>
-            <button id="btnYtdlpExtractNow" onclick="extractCurrentPageWithNativeYtdlp()" class="h-8 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1" title="تحميل مباشر">
-              <span>⬇ تحميل</span>
-            </button>
-            <button id="btnScanPageManual" onclick="manualScanPageAndOpenSheet()" class="h-8 px-2.5 rounded-xl btn-primary text-xs font-extrabold flex items-center gap-1" title="وسائط الصفحة">
-              <span>فحص</span>
-            </button>
-            <button type="button" onclick="closeCurrentTabNow()" class="w-8 h-8 rounded-xl surface-input text-red-400 flex items-center justify-center text-xs font-extrabold shrink-0" title="إغلاق الصفحة الحالية">✕</button>
-            <button id="btnProxyModeSwitch" onclick="toggleWebProxyMode()" class="hidden"></button>
+          <!-- Chromium-style Page Load Progress Line -->
+          <div id="pageLoadProgressTrack" class="w-full h-[2.5px] bg-transparent overflow-hidden">
+            <div id="pageLoadProgressBar" class="h-full transition-all duration-150" style="width:0%; background:var(--accent); opacity:0;"></div>
           </div>
         </div>
 
@@ -596,6 +599,47 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     <!-- =================================================================== -->
     <!-- VIEW 3: الإعدادات (SETTINGS)                                        -->
     <section id="view-settings" class="hidden max-w-2xl w-full mx-auto p-3.5 space-y-3.5 pb-16">
+      <!-- Cloud Account & Encrypted Sync (Firebase + AES-256-GCM) -->
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-sm">الحساب والمزامنة السحابية المشفّرة</h3>
+          <span id="cloudSyncStatusBadge" class="px-2.5 py-0.5 rounded-lg surface-input text-[11px] font-extrabold text-subtle">غير متصل</span>
+        </div>
+
+        <!-- Logged Out Form -->
+        <div id="cloudAuthLoggedOutBox" class="space-y-2.5">
+          <details class="surface-input rounded-2xl px-3 py-2 text-xs">
+            <summary class="font-extrabold cursor-pointer select-none">إعدادات مشروع Firebase (تُدخل مرة واحدة)</summary>
+            <div class="space-y-2 pt-2.5">
+              <input id="fbApiKeyInput" type="text" dir="ltr" placeholder="Firebase Web API Key (AIza...)" class="w-full px-3 py-2 rounded-xl surface-card text-xs font-mono focus:outline-none" />
+              <input id="fbProjectIdInput" type="text" dir="ltr" placeholder="Firebase Project ID (my-cruzdm-app)" class="w-full px-3 py-2 rounded-xl surface-card text-xs font-mono focus:outline-none" />
+              <button type="button" onclick="saveFirebaseConfigInputs()" class="w-full py-2 rounded-xl surface-card font-extrabold text-xs">حفظ مفاتيح الربط</button>
+            </div>
+          </details>
+
+          <input id="cloudEmailInput" type="email" dir="ltr" placeholder="البريد الإلكتروني للحساب" class="w-full px-3.5 py-2.5 rounded-2xl surface-input text-xs font-bold focus:outline-none" />
+          <input id="cloudPassInput" type="password" dir="ltr" placeholder="كلمة السر (تُستخدم أيضاً لتشفير بياناتك)" class="w-full px-3.5 py-2.5 rounded-2xl surface-input text-xs font-bold focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="cloudSignIn()" class="py-2.5 rounded-2xl btn-primary text-xs font-extrabold">تسجيل الدخول ومزامنة</button>
+            <button type="button" onclick="cloudSignUp()" class="py-2.5 rounded-2xl surface-input text-xs font-extrabold">إنشاء حساب جديد</button>
+          </div>
+        </div>
+
+        <!-- Logged In Panel -->
+        <div id="cloudAuthLoggedInBox" class="hidden space-y-2.5">
+          <div class="surface-input rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="cloudAccountEmailText" class="text-xs font-extrabold truncate" dir="ltr"></div>
+              <div id="cloudLastSyncText" class="text-[10px] text-subtle">التشفير AES-256-GCM نشط</div>
+            </div>
+            <button type="button" onclick="cloudSyncNow(false)" class="px-3 py-1.5 rounded-xl btn-primary text-xs font-extrabold shrink-0">مزامنة الآن</button>
+          </div>
+          <button type="button" onclick="cloudLogoutAndWipe()" class="w-full py-2.5 rounded-2xl bg-red-600/20 text-red-400 border border-red-500/30 text-xs font-extrabold">
+            تسجيل الخروج وتنظيف التطبيق (مسح التبويبات والسجل والكوكيز)
+          </button>
+        </div>
+      </div>
+
       <div class="surface-card rounded-3xl p-4 space-y-3.5">
         <h3 class="font-extrabold text-sm">التنزيل</h3>
 
@@ -2727,29 +2771,33 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     }
     window.syncNativeBrowserVisibility = syncNativeBrowserVisibility;
 
-    // Called by MainActivity.java when BrowserWebView starts loading a new page URL
-    window.onNativeBrowserPageStarted = function(newPageUrl) {
+    STATE.currentPageGenId = 0;
+
+    // Feature 8: Clear sniffed media immediately on ANY new page navigation (even within the SAME domain!)
+    window.onNativeBrowserPageStarted = function(newPageUrl, pageGenId) {
+      if (typeof pageGenId === 'number' && pageGenId > 0) STATE.currentPageGenId = pageGenId;
+      STATE.scannedMediaItems = [];
+      STATE.currentPageRealTitle = '';
       var curT = getCurrentTab();
-      if (curT && curT.url && newPageUrl && curT.url.split('#')[0] !== newPageUrl.split('#')[0]) {
-        STATE.scannedMediaItems = [];
+      if (curT) {
         curT.scannedMediaItems = [];
-        STATE.currentPageRealTitle = '';
         curT.pageRealTitle = '';
-        updateFloatingButtonVisibility();
       }
+      updateFloatingButtonVisibility();
     };
 
-    // Native Bridge Callback 1: Called by MainActivity.java when shouldInterceptRequest / onLoadResource sniffs any .m3u8, .mpd, .mp4, .webm, .mkv, .mp3, .m4a
-    window.onNativeMediaSniffed = function(mediaUrl, pageTitle, qualityHint, sourcePageUrl) {
+    // Strict per-page media sniffer callback (drops stale requests from previous pages!)
+    window.onNativeMediaSniffed = function(mediaUrl, pageTitle, qualityHint, sourcePageUrl, pageGenId) {
       if (!mediaUrl) return;
+      if (STATE.adBlockEnabled && isAdOrTrackerUrl(mediaUrl)) return;
+      if (typeof pageGenId === 'number' && pageGenId > 0 && STATE.currentPageGenId > 0 && pageGenId !== STATE.currentPageGenId) {
+        return;
+      }
       var curT = getCurrentTab();
-      // Ignore delayed network callbacks from a previous page if the user already navigated to a different domain/page
       if (sourcePageUrl && curT && curT.url && /^https?:\/\//i.test(curT.url)) {
-        try {
-          var srcHost = new URL(sourcePageUrl).hostname.replace(/^www\./, '');
-          var curHost = new URL(curT.url).hostname.replace(/^www\./, '');
-          if (srcHost && curHost && srcHost !== curHost) return;
-        } catch (e) {}
+        if (sourcePageUrl.split('#')[0] !== curT.url.split('#')[0]) {
+          return;
+        }
       }
       var resolvedTitle = cleanVideoTitleText(pageTitle) || cleanVideoTitleText(STATE.currentPageRealTitle) || (curT && cleanVideoTitleText(curT.pageRealTitle)) || '';
       if (resolvedTitle) {
@@ -2995,12 +3043,14 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       document.getElementById('sheetEditableTitle').value = m.title || 'video';
       syncAllFolderSelectionUI();
       document.getElementById('modalDownloadSheet').classList.remove('hidden');
+      syncNativeBrowserVisibility();
       renderVerifiedDownloadSheet();
     }
     window.openDownloadSheet = openDownloadSheet;
 
     function closeDownloadSheet() {
       document.getElementById('modalDownloadSheet').classList.add('hidden');
+      syncNativeBrowserVisibility();
     }
     window.closeDownloadSheet = closeDownloadSheet;
 
@@ -3227,8 +3277,9 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           }
           notify('جاهز للتحميل (' + videoStreams.length + ' دقة عبر yt-dlp)');
         } else {
-          closeHlsModal();
           openDownloadSheet();
+          closeHlsModal();
+          syncNativeBrowserVisibility();
           notify('تم استخراج ' + videoStreams.length + ' دقة فيديو بنجاح!');
         }
       } catch (e) {
@@ -3267,6 +3318,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         fileName: fileName,
         candidateUrls: (s.urls || []).slice(),
         streamUrl: useNativeYtdlp ? m.url : ((s.urls && s.urls[0]) || m.url),
+        sourcePageUrl: (getCurrentTab() && getCurrentTab().url) || m.url || '',
         directCdnUrl: '',
         quality: s.quality,
         ext: s.ext,
@@ -3290,7 +3342,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       STATE.downloads.push(task);
       persistCompletedDownloads();
       closeDownloadSheet();
-      switchTabView('downloads');
+      notify('بدأ التحميل في الخلفية — يمكنك متابعة التصفح');
       updateDownloadCounters();
       renderDownloadsList();
       renderDownloadsHistoryList();
@@ -3828,6 +3880,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           };
         });
         cruzSaveJson('open_tabs', { activeTabId: String(STATE.activeTabId || 'tab-1'), tabs: cleanTabs });
+        if (typeof scheduleCloudAutoSync === 'function') scheduleCloudAutoSync();
         safeSetLocalStorageArray('snap_v9_open_tabs', cleanTabs, MAX_STORED_OPEN_TABS);
         try {
           window.localStorage.setItem('snap_v9_active_tab_id', String(STATE.activeTabId || 'tab-1'));
@@ -3886,6 +3939,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             isDirectNativeJob: !!d.isDirectNativeJob,
             youtubeId: String(d.youtubeId || ''),
             streamUrl: String(d.streamUrl || '').slice(0, 1000),
+            sourcePageUrl: String(d.sourcePageUrl || '').slice(0, 1000),
             formatSelector: String(d.formatSelector || ''),
             formatCode: String(d.formatCode || ''),
             isAudioOnly: !!d.isAudioOnly,
@@ -4268,6 +4322,16 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         return;
       }
 
+      // Feature 10: Compute live queue rank strictly among currently 'queued' tasks (ignoring paused/completed!)
+      var liveQueueRankMap = {};
+      var qRankCounter = 0;
+      for (var qr = 0; qr < STATE.downloads.length; qr++) {
+        if (STATE.downloads[qr].status === 'queued') {
+          qRankCounter++;
+          liveQueueRankMap[STATE.downloads[qr].id] = qRankCounter;
+        }
+      }
+
       var html = '';
       for (var i = 0; i < list.length; i++) {
         var d = list[i];
@@ -4277,12 +4341,12 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
 
         var spText = d.realSpeedBps >= 1024 * 1024
           ? (d.realSpeedBps / (1024 * 1024)).toFixed(2) + ' MB/s'
-          : (d.realSpeedBps > 0 ? (d.realSpeedBps / 1024).toFixed(1) + ' KB/s' : 'جاري التجهيز والدمج...');
+          : (d.realSpeedBps > 0 ? (d.realSpeedBps / 1024).toFixed(1) + ' KB/s' : 'جاري التجهيز...');
 
-        var stLabel = d.status === 'active' ? ('نشط • ' + spText) :
-                      (d.status === 'queued' ? ('في الدور #' + (i + 1)) :
+        var stLabel = d.status === 'active' ? ('جاري التحميل • ' + spText) :
+                      (d.status === 'queued' ? ('في الدور #' + (liveQueueRankMap[d.id] || 1)) :
                       (d.status === 'paused' ? 'متوقف مؤقتاً' :
-                      (d.savedToDevice ? ('✓ Saved to: ' + (d.savedFolderName || 'Downloads')) : 'مكتمل — جاهز للحفظ')));
+                      (d.savedToDevice ? ('✓ تم الحفظ في ' + (d.savedFolderName || 'Downloads')) : 'مكتمل')));
 
         var actionButtonsHtml = '';
         if (d.status === 'completed') {
@@ -4317,6 +4381,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
               '<h4 class="font-bold text-xs sm:text-sm truncate">' + esc(d.fileName) + '</h4>' +
             '</div>' +
             '<div class="flex items-center gap-1.5 shrink-0">' +
+              (d.sourcePageUrl ? '<button onclick="openDownloadSourcePage(\'' + esc(d.sourcePageUrl) + '\')" class="w-8 h-8 rounded-xl surface-input text-blue-400 text-xs font-bold" title="فتح الصفحة الأصلية">🌐</button>' : '') +
               actionButtonsHtml +
               '<button onclick="deleteTaskAndCache(\'' + d.id + '\')" class="w-8 h-8 rounded-xl surface-input text-red-500 text-xs font-bold" title="حذف">✕</button>' +
             '</div>' +
@@ -4355,26 +4420,55 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       else strip.classList.add('hidden');
     }
 
+    function deleteBrowsingHistoryEntry(idx) {
+      if (!Array.isArray(STATE.browsingHistory) || idx < 0 || idx >= STATE.browsingHistory.length) return;
+      STATE.browsingHistory.splice(idx, 1);
+      cruzSaveJson('browsing_history', STATE.browsingHistory);
+      safeSetLocalStorageArray('snap_v9_browsing_history', STATE.browsingHistory, MAX_STORED_HISTORY_ITEMS);
+      scheduleCloudAutoSync();
+      renderBrowsingHistoryInModal();
+      notify('تم حذف الصفحة من السجل');
+    }
+    window.deleteBrowsingHistoryEntry = deleteBrowsingHistoryEntry;
+
+    function clearAllBrowsingHistoryAndCookies() {
+      STATE.browsingHistory = [];
+      cruzSaveJson('browsing_history', []);
+      safeSetLocalStorageArray('snap_v9_browsing_history', [], MAX_STORED_HISTORY_ITEMS);
+      if (window.AndroidBridge && typeof window.AndroidBridge.clearWebCookiesAndCache === 'function') {
+        try { window.AndroidBridge.clearWebCookiesAndCache(); } catch (e) {}
+      }
+      scheduleCloudAutoSync();
+      renderBrowsingHistoryInModal();
+      notify('تم مسح السجل والكوكيز بالكامل');
+    }
+    window.clearAllBrowsingHistoryAndCookies = clearAllBrowsingHistoryAndCookies;
+
     function renderBrowsingHistoryInModal() {
       var histEl = document.getElementById('modalBrowsingHistoryList');
       var cntEl = document.getElementById('browsingHistoryCountText');
       if (!histEl) return;
       var hList = STATE.browsingHistory || [];
       if (cntEl) cntEl.textContent = String(hList.length);
+      var headerBar = '<div class="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-subtle">' +
+        '<span class="text-xs font-extrabold">سجل التصفح (' + hList.length + ')</span>' +
+        '<button type="button" onclick="clearAllBrowsingHistoryAndCookies()" class="px-3 py-1.5 rounded-xl bg-red-600/20 text-red-400 text-xs font-extrabold">حذف السجل والكوكيز</button>' +
+      '</div>';
       if (hList.length === 0) {
-        histEl.innerHTML = '<p class="text-[11px] text-subtle text-center py-3">لا يوجد سجل تصفح بعد</p>';
+        histEl.innerHTML = headerBar + '<p class="text-xs text-subtle text-center py-6">لا يوجد سجل تصفح</p>';
         return;
       }
-      var hHtml = '';
+      var hHtml = headerBar;
       for (var i = 0; i < hList.length; i++) {
         var h = hList[i];
         if (!h || !h.url) continue;
-        hHtml += '<div class="p-2 rounded-xl surface-input flex items-center justify-between gap-2 cursor-pointer hover:opacity-90" onclick="openHistoryUrlFromModal(' + i + ')">' +
-          '<div class="min-w-0 flex-1">' +
-            '<span class="font-bold text-[11px] truncate block" dir="auto">' + esc(h.title || h.url) + '</span>' +
+        hHtml += '<div class="p-2.5 rounded-2xl surface-card flex items-center justify-between gap-2">' +
+          '<div class="min-w-0 flex-1 cursor-pointer" onclick="openHistoryUrlFromModal(' + i + ')">' +
+            '<span class="font-bold text-xs truncate block" dir="auto">' + esc(h.title || h.url) + '</span>' +
             '<span class="text-[10px] text-subtle font-mono truncate block" dir="ltr">' + esc(h.url) + '</span>' +
           '</div>' +
           '<span class="text-[9px] text-subtle shrink-0" dir="ltr">' + esc(h.date || '') + '</span>' +
+          '<button type="button" onclick="deleteBrowsingHistoryEntry(' + i + ')" class="w-8 h-8 rounded-xl surface-input text-red-400 text-xs font-extrabold shrink-0" title="حذف">✕</button>' +
         '</div>';
       }
       histEl.innerHTML = hHtml;
@@ -6913,6 +7007,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           thumbUrl: (curT && (curT.pageThumbUrl || curT.thumbDataUrl)) || (STATE.tabThumbnails && curT && STATE.tabThumbnails[curT.id]) || '',
           fileName: fName,
           streamUrl: target,
+          sourcePageUrl: (curT && curT.url) || target || '',
           formatSelector: 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
           isAudioOnly: false,
           quality: 'Auto (yt-dlp)',
@@ -6936,7 +7031,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         STATE.downloads.push(task);
         persistCompletedDownloads();
         closeHlsModal();
-        switchTabView('downloads');
+        notify('بدأ التحميل في الخلفية');
         updateDownloadCounters();
         renderDownloadsList();
         window.AndroidBridge.setNativeMaxConcurrent(STATE.maxConcurrent || 1);
@@ -7288,6 +7383,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         fileName: buildUniqueHlsFileName(job.baseTitle, job.qualityLabel, 'ts', taskId),
         candidateUrls: [],
         streamUrl: job.playlistUrl,
+        sourcePageUrl: (getCurrentTab() && getCurrentTab().url) || job.playlistUrl || '',
         hlsSegmentUrls: job.segmentUrls.slice(),
         hlsInitMapUrl: job.initMapUrl || '',
         directCdnUrl: '',
@@ -9063,7 +9159,360 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       updateDownloadCounters();
       renderDownloadsList();
       renderDownloadsHistoryList();
+      if (typeof syncCloudAuthUI === 'function') syncCloudAuthUI();
     });
+
+    // =========================================================================
+    // CRUZDM V4: CHROMIUM PROGRESS BAR, UNIFIED SMART DOWNLOAD, OPEN SOURCE PAGE & ENCRYPTED FIREBASE SYNC
+    // =========================================================================
+    STATE.isPageLoadingNow = false;
+
+    window.onNativePageLoadProgress = function(progress) {
+      var bar = document.getElementById('pageLoadProgressBar');
+      var btn = document.getElementById('btnReloadOrStop');
+      var p = Math.max(0, Math.min(100, parseInt(progress, 10) || 0));
+      if (p > 0 && p < 100) {
+        STATE.isPageLoadingNow = true;
+        if (bar) { bar.style.opacity = '1'; bar.style.width = p + '%'; }
+        if (btn) { btn.textContent = '✕'; btn.title = 'إيقاف التحميل'; }
+      } else {
+        STATE.isPageLoadingNow = false;
+        if (bar) {
+          bar.style.width = '100%';
+          setTimeout(function() { if (!STATE.isPageLoadingNow && bar) { bar.style.opacity = '0'; bar.style.width = '0%'; } }, 280);
+        }
+        if (btn) { btn.textContent = '↻'; btn.title = 'تحديث'; }
+      }
+    };
+
+    function handleReloadOrStopClick() {
+      if (STATE.isPageLoadingNow) {
+        STATE.isPageLoadingNow = false;
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopNativeBrowserLoading === 'function') {
+          try { window.AndroidBridge.stopNativeBrowserLoading(); } catch (e) {}
+        }
+        window.onNativePageLoadProgress(100);
+        notify('تم إيقاف تحميل الصفحة');
+      } else {
+        reloadCurrentPage();
+      }
+    }
+    window.handleReloadOrStopClick = handleReloadOrStopClick;
+
+    // Feature 5: Single Unified Smart Download Button (chooses best engine automatically without clutter)
+    function openUnifiedSmartDownload() {
+      var curT = getCurrentTab();
+      var url = (curT && curT.url) || (STATE.detectedMedia && STATE.detectedMedia.url) || document.getElementById('topOmniInput').value || '';
+      if (!url || !/^https?:\/\//i.test(url)) {
+        notify('افتح صفحة فيديو أولاً');
+        return;
+      }
+      // On YouTube or major platforms, go straight to embedded yt-dlp
+      if (parseYtId(url) || /tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|vimeo\.com|dailymotion\.com|reddit\.com/i.test(url)) {
+        extractUrlWithNativeYtdlp(url);
+        return;
+      }
+      // If clean sniffed media already exists for this exact page, open the unified media picker
+      if (Array.isArray(STATE.scannedMediaItems) && STATE.scannedMediaItems.length > 0) {
+        openDetectedMediaSheet();
+        return;
+      }
+      // Otherwise run yt-dlp smart extractor with live session cookies automatically
+      if (hasNativeYtdlpBridge()) {
+        extractUrlWithNativeYtdlp(url);
+      } else {
+        manualScanPageAndOpenSheet();
+      }
+    }
+    window.openUnifiedSmartDownload = openUnifiedSmartDownload;
+
+    // Feature 3: Open original webpage of any download item
+    function openDownloadSourcePage(url) {
+      if (!url || !/^https?:\/\//i.test(url)) return;
+      openUrlInNewInternalTab(url);
+    }
+    window.openDownloadSourcePage = openDownloadSourcePage;
+
+    // Feature 1: Encrypted Google Firebase Sync (REST Auth + Firestore + PBKDF2 / AES-256-GCM)
+    STATE.cloudAuth = {
+      apiKey: window.safeStorage.getItem('cruz_fb_apikey') || '',
+      projectId: window.safeStorage.getItem('cruz_fb_projectid') || '',
+      email: window.safeStorage.getItem('cruz_fb_email') || '',
+      uid: window.safeStorage.getItem('cruz_fb_uid') || '',
+      idToken: window.safeStorage.getItem('cruz_fb_idtoken') || '',
+      refreshToken: window.safeStorage.getItem('cruz_fb_refreshtoken') || '',
+      encPass: window.safeStorage.getItem('cruz_fb_encpass') || ''
+    };
+    var _cloudSyncTimer = null;
+
+    function syncCloudAuthUI() {
+      var a = STATE.cloudAuth;
+      var loggedIn = !!(a.uid && a.idToken && a.apiKey && a.projectId);
+      var outBox = document.getElementById('cloudAuthLoggedOutBox');
+      var inBox = document.getElementById('cloudAuthLoggedInBox');
+      var badge = document.getElementById('cloudSyncStatusBadge');
+      var emailEl = document.getElementById('cloudAccountEmailText');
+      var ak = document.getElementById('fbApiKeyInput');
+      var pid = document.getElementById('fbProjectIdInput');
+      if (ak && !ak.value && a.apiKey) ak.value = a.apiKey;
+      if (pid && !pid.value && a.projectId) pid.value = a.projectId;
+      if (outBox) outBox.classList.toggle('hidden', loggedIn);
+      if (inBox) inBox.classList.toggle('hidden', !loggedIn);
+      if (emailEl) emailEl.textContent = a.email || '';
+      if (badge) {
+        badge.textContent = loggedIn ? 'متصل ومشفّر' : 'غير متصل';
+        badge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ' + (loggedIn ? 'bg-emerald-500/20 text-emerald-400' : 'surface-input text-subtle');
+      }
+    }
+
+    function saveFirebaseConfigInputs() {
+      var ak = (document.getElementById('fbApiKeyInput').value || '').trim();
+      var pid = (document.getElementById('fbProjectIdInput').value || '').trim();
+      STATE.cloudAuth.apiKey = ak;
+      STATE.cloudAuth.projectId = pid;
+      window.safeStorage.setItem('cruz_fb_apikey', ak);
+      window.safeStorage.setItem('cruz_fb_projectid', pid);
+      notify('تم حفظ إعدادات Firebase');
+    }
+    window.saveFirebaseConfigInputs = saveFirebaseConfigInputs;
+
+    function bytesToB64(u8) {
+      var s = '';
+      for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+      return btoa(s);
+    }
+
+    function b64ToBytes(b64) {
+      var bin = atob(b64);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveAesKeyFromPassword(password, saltBytes) {
+      var enc = new TextEncoder();
+      var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptVaultPayload(plainObj, password) {
+      var salt = crypto.getRandomValues(new Uint8Array(16));
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var key = await deriveAesKeyFromPassword(password, salt);
+      var encoded = new TextEncoder().encode(JSON.stringify(plainObj));
+      var cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, encoded);
+      return {
+        salt: bytesToB64(salt),
+        iv: bytesToB64(iv),
+        cipher: bytesToB64(new Uint8Array(cipherBuf))
+      };
+    }
+
+    async function decryptVaultPayload(encObj, password) {
+      var salt = b64ToBytes(encObj.salt);
+      var iv = b64ToBytes(encObj.iv);
+      var cipher = b64ToBytes(encObj.cipher);
+      var key = await deriveAesKeyFromPassword(password, salt);
+      var plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function refreshCloudIdTokenIfNeeded() {
+      var a = STATE.cloudAuth;
+      if (!a.refreshToken || !a.apiKey) return a.idToken;
+      try {
+        var r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(a.apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken)
+        });
+        var d = await r.json();
+        if (d && d.id_token) {
+          a.idToken = d.id_token;
+          window.safeStorage.setItem('cruz_fb_idtoken', a.idToken);
+        }
+      } catch (e) {}
+      return a.idToken;
+    }
+
+    async function pushEncryptedCloudVault() {
+      var a = STATE.cloudAuth;
+      if (!a.uid || !a.idToken || !a.apiKey || !a.projectId || !a.encPass) return false;
+      var payload = {
+        updatedAt: Date.now(),
+        activeTabId: STATE.activeTabId,
+        tabs: (STATE.tabs || []).slice(0, MAX_STORED_OPEN_TABS).map(function(t) {
+          return { id: t.id, url: t.url || '', title: t.title || 'تبويب جديد', incognito: !!t.incognito, history: (t.history || []).slice(-10), openerTabId: t.openerTabId || '' };
+        }),
+        browsingHistory: (STATE.browsingHistory || []).slice(0, MAX_STORED_HISTORY_ITEMS)
+      };
+      var encrypted = await encryptVaultPayload(payload, a.encPass);
+      var docUrl = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(a.projectId) + '/databases/(default)/documents/users/' + encodeURIComponent(a.uid) + '/vault/session';
+      var body = {
+        fields: {
+          salt: { stringValue: encrypted.salt },
+          iv: { stringValue: encrypted.iv },
+          cipher: { stringValue: encrypted.cipher },
+          updatedAt: { integerValue: String(payload.updatedAt) }
+        }
+      };
+      var res = await fetch(docUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken },
+        body: JSON.stringify(body)
+      });
+      if (res.status === 401) {
+        await refreshCloudIdTokenIfNeeded();
+        res = await fetch(docUrl, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken },
+          body: JSON.stringify(body)
+        });
+      }
+      if (res.ok) {
+        var el = document.getElementById('cloudLastSyncText');
+        if (el) el.textContent = 'آخر مزامنة مشفّرة: ' + new Date().toLocaleTimeString();
+        return true;
+      }
+      return false;
+    }
+
+    async function pullEncryptedCloudVault() {
+      var a = STATE.cloudAuth;
+      if (!a.uid || !a.idToken || !a.apiKey || !a.projectId || !a.encPass) return false;
+      var docUrl = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(a.projectId) + '/databases/(default)/documents/users/' + encodeURIComponent(a.uid) + '/vault/session';
+      var res = await fetch(docUrl, { headers: { 'Authorization': 'Bearer ' + a.idToken } });
+      if (res.status === 401) {
+        await refreshCloudIdTokenIfNeeded();
+        res = await fetch(docUrl, { headers: { 'Authorization': 'Bearer ' + a.idToken } });
+      }
+      if (!res.ok) return false;
+      var doc = await res.json();
+      if (!doc || !doc.fields || !doc.fields.cipher) return false;
+      var dec = await decryptVaultPayload({
+        salt: doc.fields.salt.stringValue,
+        iv: doc.fields.iv.stringValue,
+        cipher: doc.fields.cipher.stringValue
+      }, a.encPass);
+      if (dec && Array.isArray(dec.tabs) && dec.tabs.length > 0) {
+        STATE.tabs = dec.tabs;
+        STATE.activeTabId = dec.activeTabId || dec.tabs[0].id;
+        if (Array.isArray(dec.browsingHistory)) STATE.browsingHistory = dec.browsingHistory;
+        persistOpenTabsToStorage();
+        cruzSaveJson('browsing_history', STATE.browsingHistory);
+        syncTopBarTabs();
+        var cur = getCurrentTab();
+        if (cur && cur.url) {
+          document.getElementById('topOmniInput').value = cur.url;
+        }
+        notify('تم استرجاع ' + STATE.tabs.length + ' تبويب مشفّر من السحابة!');
+        return true;
+      }
+      return false;
+    }
+
+    async function cloudAuthenticate(isSignUp) {
+      saveFirebaseConfigInputs();
+      var a = STATE.cloudAuth;
+      var email = (document.getElementById('cloudEmailInput').value || '').trim();
+      var pass = (document.getElementById('cloudPassInput').value || '').trim();
+      if (!a.apiKey || !a.projectId) { notify('أدخل Firebase API Key و Project ID أولاً'); return; }
+      if (!email || pass.length < 6) { notify('أدخل بريدك الإلكتروني وكلمة سر (6 أحرف على الأقل)'); return; }
+      var endpoint = isSignUp
+        ? 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(a.apiKey)
+        : 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(a.apiKey);
+      try {
+        notify(isSignUp ? 'جاري إنشاء الحساب...' : 'جاري تسجيل الدخول وفك التشفير...');
+        var r = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
+        });
+        var data = await r.json();
+        if (!r.ok || !data.idToken) {
+          notify('فشل الدخول: ' + ((data.error && data.error.message) || 'تأكد من البيانات'));
+          return;
+        }
+        a.email = data.email || email;
+        a.uid = data.localId;
+        a.idToken = data.idToken;
+        a.refreshToken = data.refreshToken || '';
+        a.encPass = pass;
+        window.safeStorage.setItem('cruz_fb_email', a.email);
+        window.safeStorage.setItem('cruz_fb_uid', a.uid);
+        window.safeStorage.setItem('cruz_fb_idtoken', a.idToken);
+        window.safeStorage.setItem('cruz_fb_refreshtoken', a.refreshToken);
+        window.safeStorage.setItem('cruz_fb_encpass', a.encPass);
+        syncCloudAuthUI();
+        if (isSignUp) {
+          await pushEncryptedCloudVault();
+          notify('تم إنشاء الحساب ومزامنة تبويباتك مشفّرة!');
+        } else {
+          var pulled = await pullEncryptedCloudVault();
+          if (!pulled) await pushEncryptedCloudVault();
+        }
+      } catch (e) {
+        notify('تعذر الاتصال بخادم Firebase');
+      }
+    }
+
+    function cloudSignIn() { cloudAuthenticate(false); }
+    window.cloudSignIn = cloudSignIn;
+    function cloudSignUp() { cloudAuthenticate(true); }
+    window.cloudSignUp = cloudSignUp;
+
+    function cloudSyncNow(silent) {
+      pushEncryptedCloudVault().then(function(ok) {
+        if (!silent) notify(ok ? 'تمت المزامنة المشفّرة بنجاح' : 'تعذرت المزامنة — تحقق من الاتصال');
+      }).catch(function() {
+        if (!silent) notify('تعذرت المزامنة');
+      });
+    }
+    window.cloudSyncNow = cloudSyncNow;
+
+    function scheduleCloudAutoSync() {
+      if (!STATE.cloudAuth || !STATE.cloudAuth.uid || !STATE.cloudAuth.idToken) return;
+      if (_cloudSyncTimer) clearTimeout(_cloudSyncTimer);
+      _cloudSyncTimer = setTimeout(function() { cloudSyncNow(true); }, 2500);
+    }
+
+    // Clean Logout: Syncs latest encrypted vault to Google Firebase, then WIPES all local tabs, history, thumbnails & WebView cookies!
+    async function cloudLogoutAndWipe() {
+      notify('جاري حفظ المزامنة وتنظيف التطبيق...');
+      try { await pushEncryptedCloudVault(); } catch (e) {}
+      STATE.cloudAuth.uid = '';
+      STATE.cloudAuth.idToken = '';
+      STATE.cloudAuth.refreshToken = '';
+      STATE.cloudAuth.email = '';
+      STATE.cloudAuth.encPass = '';
+      ['cruz_fb_email','cruz_fb_uid','cruz_fb_idtoken','cruz_fb_refreshtoken','cruz_fb_encpass'].forEach(function(k) {
+        window.safeStorage.removeItem(k);
+      });
+      // Wipe all local open tabs, thumbnails, browsing history & native cookies
+      var cleanId = 'tab-' + Date.now();
+      STATE.tabs = [{ id: cleanId, title: 'تبويب جديد', url: '', incognito: false, history: [], openerTabId: '' }];
+      STATE.activeTabId = cleanId;
+      STATE.browsingHistory = [];
+      STATE.tabThumbnails = {};
+      STATE.scannedMediaItems = [];
+      persistOpenTabsToStorage();
+      cruzSaveJson('browsing_history', []);
+      safeSetLocalStorageArray('snap_v9_browsing_history', [], MAX_STORED_HISTORY_ITEMS);
+      if (window.AndroidBridge && typeof window.AndroidBridge.clearWebCookiesAndCache === 'function') {
+        try { window.AndroidBridge.clearWebCookiesAndCache(); } catch (e) {}
+      }
+      goHomeStartPage();
+      syncCloudAuthUI();
+      notify('تم تسجيل الخروج وتنظيف التطبيق بالكامل');
+    }
+    window.cloudLogoutAndWipe = cloudLogoutAndWipe;
+
   </script>
 </body>
 </html>

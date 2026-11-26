@@ -78,7 +78,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     var badge = document.createElement('span');
     badge.id = 'af-injected-version-badge';
     badge.dir = 'ltr';
-    badge.textContent = "v4.0.0";
+    badge.textContent = "v5.0.0";
     var shapeCss = "rounded" === 'circle'
       ? 'min-width:26px;height:26px;padding:0 6px;border-radius:999px;'
       : ("rounded" === 'pill' ? 'height:22px;padding:0 9px;border-radius:999px;' : 'height:23px;padding:0 8px;border-radius:7px;');
@@ -364,10 +364,21 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       </button>
     </div>
 
-    <div id="incognitoBannerStrip" class="hidden max-w-5xl mx-auto mt-1.5 px-2.5 py-1 rounded-lg bg-purple-950 text-purple-200 text-[11px] font-bold flex items-center justify-between">
-      <span>وضع التصفح الخفي نشط</span>
-      <button onclick="toggleCurrentTabIncognito()" class="underline text-[10px]">إيقاف الخفي</button>
+    <!-- Chromium-Style Top Tab Strip (Groups: Public / Private + Individual Tabs) -->
+    <div id="topChromiumTabStrip" class="max-w-5xl mx-auto mt-2 flex items-center gap-1.5 overflow-hidden">
+      <div class="flex items-center gap-1 surface-input p-0.5 rounded-xl shrink-0 border border-subtle">
+        <button type="button" id="stripGroupPublicBtn" onclick="switchTopStripGroup('public')" class="px-2 py-1 rounded-lg btn-primary text-[11px] font-extrabold transition">
+          عامة <span id="stripPubCnt" class="font-mono text-[10px]">1</span>
+        </button>
+        <button type="button" id="stripGroupPrivateBtn" onclick="switchTopStripGroup('private')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold transition">
+          خاصة <span id="stripPrivCnt" class="font-mono text-[10px]">0</span>
+        </button>
+      </div>
+      <div id="topTabChipsScroll" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto py-0.5" style="scrollbar-width:none;"></div>
+      <button type="button" onclick="addNewTabForTopStripGroup()" class="w-8 h-8 rounded-xl surface-input border border-subtle flex items-center justify-center text-sm font-black shrink-0 hover:opacity-85" title="تبويب جديد">＋</button>
     </div>
+
+    <div id="incognitoBannerStrip" class="hidden"></div>
   </header>
 
   <!-- ===================================================================== -->
@@ -611,8 +622,8 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
           <details class="surface-input rounded-2xl px-3 py-2 text-xs">
             <summary class="font-extrabold cursor-pointer select-none">إعدادات مشروع Firebase (تُدخل مرة واحدة)</summary>
             <div class="space-y-2 pt-2.5">
-              <input id="fbApiKeyInput" type="text" dir="ltr" placeholder="Firebase Web API Key (AIza...)" class="w-full px-3 py-2 rounded-xl surface-card text-xs font-mono focus:outline-none" />
-              <input id="fbProjectIdInput" type="text" dir="ltr" placeholder="Firebase Project ID (my-cruzdm-app)" class="w-full px-3 py-2 rounded-xl surface-card text-xs font-mono focus:outline-none" />
+              <input id="fbApiKeyInput" type="text" dir="ltr" value="AIzaSyCIsxySWSBLn-h3dbf28WEPFrnTJh0vYRc" placeholder="Firebase Web API Key (AIza...)" class="w-full px-3 py-2 rounded-xl surface-card text-xs font-mono focus:outline-none" />
+              <input id="fbProjectIdInput" type="text" dir="ltr" value="cruzdm" placeholder="Firebase Project ID (my-cruzdm-app)" class="w-full px-3 py-2 rounded-xl surface-card text-xs font-mono focus:outline-none" />
               <button type="button" onclick="saveFirebaseConfigInputs()" class="w-full py-2 rounded-xl surface-card font-extrabold text-xs">حفظ مفاتيح الربط</button>
             </div>
           </details>
@@ -667,6 +678,14 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             <span id="settingsFolderPermissionText" class="hidden"></span>
           </div>
           <button type="button" onclick="openFolderModal()" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold shrink-0">تغيير</button>
+        </div>
+
+        <div class="surface-input p-3.5 rounded-2xl flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="text-xs font-bold block">محرك الاستخراج (yt-dlp)</span>
+            <span id="ytdlpUpdateStatusText" class="text-[11px] text-subtle block mt-0.5">حدّث المحرك لتحسين التحميل من المواقع الجديدة</span>
+          </div>
+          <button type="button" id="btnUpdateYtdlp" onclick="triggerYtdlpEngineUpdate()" class="px-3.5 py-2 rounded-xl surface-card text-emerald-400 border border-emerald-500/30 text-xs font-extrabold shrink-0">تحديث الآن</button>
         </div>
       </div>
 
@@ -2869,7 +2888,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       openUrlInNewInternalTab(targetUrl);
     };
 
-    function openWebsiteInIframe(url) {
+    function openWebsiteInIframe(url, isTabSwitchRestore) {
       if (STATE.adBlockEnabled && isAdOrTrackerUrl(url)) {
         incrementBlockedAdsCount(1);
         notify('Blocked ad page');
@@ -2904,7 +2923,13 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
             var topDp = Math.max(76, Math.round(rect.top));
             var bottomDp = Math.max(52, Math.round(window.innerHeight - rect.bottom));
             window.AndroidBridge.setNativeAdBlockEnabled(!!STATE.adBlockEnabled);
-            window.AndroidBridge.openNativeBrowser(url, topDp, bottomDp);
+            var curTabForNative = getCurrentTab();
+            var tid = (curTabForNative && curTabForNative.id) || 'tab-1';
+            if (typeof window.AndroidBridge.openNativeBrowserForTab === 'function') {
+              window.AndroidBridge.openNativeBrowserForTab(tid, url, topDp, bottomDp, !isTabSwitchRestore);
+            } else {
+              window.AndroidBridge.openNativeBrowser(url, topDp, bottomDp);
+            }
             syncNativeBrowserVisibility();
           } catch (e) {}
         }, 20);
@@ -3195,7 +3220,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         var vFmts = Array.isArray(res.videoFormats) ? res.videoFormats : [];
         var dur = res.duration || 0;
         var audSize = res.audioSizeBytes || 0;
-        var srcUrl = STATE.ytdlpTargetUrl || (getCurrentTab() && getCurrentTab().url) || '';
+        var srcUrl = res.resolvedUrl || STATE.ytdlpTargetUrl || (getCurrentTab() && getCurrentTab().url) || '';
 
         var videoStreams = vFmts.map(function(vf) {
           return {
@@ -4411,13 +4436,72 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       return STATE.tabs[0];
     }
 
+    function renderTopTabStrip() {
+      var pubTabs = STATE.tabs.filter(function(t) { return !t.incognito; });
+      var privTabs = STATE.tabs.filter(function(t) { return !!t.incognito; });
+      var cur = getCurrentTab();
+      var showPriv = STATE.topStripGroup ? (STATE.topStripGroup === 'private') : !!(cur && cur.incognito);
+
+      var pubCnt = document.getElementById('stripPubCnt');
+      var privCnt = document.getElementById('stripPrivCnt');
+      if (pubCnt) pubCnt.textContent = String(pubTabs.length);
+      if (privCnt) privCnt.textContent = String(privTabs.length);
+
+      var pubBtn = document.getElementById('stripGroupPublicBtn');
+      var privBtn = document.getElementById('stripGroupPrivateBtn');
+      if (pubBtn && privBtn) {
+        pubBtn.classList.remove('btn-primary', 'bg-purple-700', 'text-white');
+        privBtn.classList.remove('btn-primary', 'bg-purple-700', 'text-white');
+        if (showPriv) privBtn.classList.add('bg-purple-700', 'text-white');
+        else pubBtn.classList.add('btn-primary');
+      }
+
+      var scrollBox = document.getElementById('topTabChipsScroll');
+      if (!scrollBox) return;
+      var list = showPriv ? privTabs : pubTabs;
+      if (list.length === 0) {
+        scrollBox.innerHTML = '<span class="text-[11px] text-subtle px-2">' + (showPriv ? 'لا توجد تبويبات خاصة' : 'لا توجد تبويبات') + '</span>';
+        return;
+      }
+      var h = '';
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i];
+        var isAct = t.id === STATE.activeTabId;
+        var chipCls = isAct
+          ? (t.incognito ? 'bg-purple-700 text-white ring-1 ring-purple-400' : 'btn-primary shadow-sm')
+          : 'surface-input border border-subtle opacity-85 hover:opacity-100';
+        var titleShort = (t.title || (t.incognito ? 'تبويب خاص' : 'تبويب جديد')).slice(0, 22);
+        h += '<div class="h-8 px-2 rounded-xl flex items-center gap-1.5 shrink-0 max-w-[155px] transition ' + chipCls + '">' +
+          '<button type="button" onclick="switchToTab(\'' + t.id + '\')" class="min-w-0 flex-1 text-[11px] font-extrabold truncate text-right" dir="auto">' + esc(titleShort) + '</button>' +
+          '<button type="button" onclick="event.stopPropagation(); closeTabById(\'' + t.id + '\', true);" class="w-4 h-4 rounded-full bg-black/20 flex items-center justify-center text-[9px] font-black shrink-0" title="إغلاق">✕</button>' +
+        '</div>';
+      }
+      scrollBox.innerHTML = h;
+    }
+
+    function switchTopStripGroup(grp) {
+      STATE.topStripGroup = grp;
+      var groupTabs = STATE.tabs.filter(function(t) { return grp === 'private' ? !!t.incognito : !t.incognito; });
+      if (groupTabs.length > 0 && !groupTabs.some(function(t) { return t.id === STATE.activeTabId; })) {
+        switchToTab(groupTabs[groupTabs.length - 1].id);
+      } else {
+        renderTopTabStrip();
+      }
+    }
+    window.switchTopStripGroup = switchTopStripGroup;
+
+    function addNewTabForTopStripGroup() {
+      var isPriv = STATE.topStripGroup === 'private';
+      addNewTab(isPriv);
+    }
+    window.addNewTabForTopStripGroup = addNewTabForTopStripGroup;
+
     function syncTopBarTabs() {
       document.getElementById('topTabsCountBox').textContent = STATE.tabs.length;
       document.getElementById('modalTabsCountText').textContent = STATE.tabs.length;
       var cur = getCurrentTab();
-      var strip = document.getElementById('incognitoBannerStrip');
-      if (cur && cur.incognito) strip.classList.remove('hidden');
-      else strip.classList.add('hidden');
+      if (cur) STATE.topStripGroup = cur.incognito ? 'private' : 'public';
+      renderTopTabStrip();
     }
 
     function deleteBrowsingHistoryEntry(idx) {
@@ -4806,6 +4890,7 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       STATE.activeTabId = id;
       closeTabsModal();
       var cur = getCurrentTab();
+      if (cur) STATE.tabSwitcherSegment = cur.incognito ? 'private' : 'public';
       syncTopBarTabs();
       persistOpenTabsToStorage();
       if (cur && cur.url) {
@@ -4813,11 +4898,19 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
         switchTabView('browser');
         document.getElementById('browserStartScreen').classList.add('hidden');
         document.getElementById('browserActiveWorkspace').classList.remove('hidden');
-        navigateToUrl(cur.url, true);
-        if (Array.isArray(cur.scannedMediaItems) && cur.scannedMediaItems.length > 0) {
-          STATE.scannedMediaItems = cur.scannedMediaItems.slice();
-          STATE.currentPageRealTitle = cur.pageRealTitle || cur.title || '';
-          updateFloatingButtonVisibility();
+        STATE.scannedMediaItems = Array.isArray(cur.scannedMediaItems) ? cur.scannedMediaItems.slice() : [];
+        STATE.currentPageRealTitle = cur.pageRealTitle || cur.title || '';
+        updateFloatingButtonVisibility();
+
+        var ytId = parseYtId(cur.url);
+        var listId = parseYtPlaylistId(cur.url);
+        var isDirectMedia = /\.(mp4|webm|mkv|mov|mp3|m4a|wav|ogg|m3u8)(\?|$)/i.test(cur.url);
+        if (ytId || listId || isDirectMedia) {
+          navigateToUrl(cur.url, true);
+        } else {
+          document.getElementById('browserMediaStage').classList.add('hidden');
+          document.getElementById('browserSearchResultsPane').classList.add('hidden');
+          openWebsiteInIframe(cur.url, true);
         }
       } else {
         goHomeStartPage();
@@ -4827,6 +4920,9 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
 
     // Request 8: Close any tab cleanly — EVEN IF IT IS THE ONLY TAB!
     function closeTabById(id, closeModalAfter) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.closeNativeTab === 'function') {
+        try { window.AndroidBridge.closeNativeTab(id); } catch (e) {}
+      }
       if (STATE.tabs.length <= 1) {
         var wasInc = STATE.tabs[0] ? !!STATE.tabs[0].incognito : false;
         var freshId = 'tab-' + Date.now();
@@ -9234,9 +9330,11 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
     window.openDownloadSourcePage = openDownloadSourcePage;
 
     // Feature 1: Encrypted Google Firebase Sync (REST Auth + Firestore + PBKDF2 / AES-256-GCM)
+    var DEFAULT_FB_API_KEY = 'AIzaSyCIsxySWSBLn-h3dbf28WEPFrnTJh0vYRc';
+    var DEFAULT_FB_PROJECT_ID = 'cruzdm';
     STATE.cloudAuth = {
-      apiKey: window.safeStorage.getItem('cruz_fb_apikey') || '',
-      projectId: window.safeStorage.getItem('cruz_fb_projectid') || '',
+      apiKey: window.safeStorage.getItem('cruz_fb_apikey') || DEFAULT_FB_API_KEY,
+      projectId: window.safeStorage.getItem('cruz_fb_projectid') || DEFAULT_FB_PROJECT_ID,
       email: window.safeStorage.getItem('cruz_fb_email') || '',
       uid: window.safeStorage.getItem('cruz_fb_uid') || '',
       idToken: window.safeStorage.getItem('cruz_fb_idtoken') || '',
@@ -9512,6 +9610,28 @@ body > *:not(#af-native-splash-overlay) { opacity: 0 !important; visibility: hid
       notify('تم تسجيل الخروج وتنظيف التطبيق بالكامل');
     }
     window.cloudLogoutAndWipe = cloudLogoutAndWipe;
+
+
+    function triggerYtdlpEngineUpdate() {
+      var btn = document.getElementById('btnUpdateYtdlp');
+      var txt = document.getElementById('ytdlpUpdateStatusText');
+      if (!window.AndroidBridge || typeof window.AndroidBridge.updateYtdlpEngine !== 'function') {
+        notify('تحديث المحرك يعمل داخل تطبيق CruzDM على الأندرويد');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري التحديث...'; }
+      if (txt) txt.textContent = 'جاري تحميل أحدث نسخة من yt-dlp...';
+      try { window.AndroidBridge.updateYtdlpEngine(); } catch (e) {}
+    }
+    window.triggerYtdlpEngineUpdate = triggerYtdlpEngineUpdate;
+
+    window.onYtdlpUpdateResult = function(ok, msg) {
+      var btn = document.getElementById('btnUpdateYtdlp');
+      var txt = document.getElementById('ytdlpUpdateStatusText');
+      if (btn) { btn.disabled = false; btn.textContent = 'تحديث الآن'; }
+      if (txt) txt.textContent = ok ? 'تم تحديث محرك yt-dlp بنجاح!' : ('تعذر التحديث: ' + (msg || ''));
+      notify(ok ? 'تم تحديث محرك yt-dlp بنجاح!' : 'تعذر تحديث yt-dlp حالياً');
+    };
 
   </script>
 </body>
